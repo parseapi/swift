@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0 — 2026-11-30
+
+- Carrier, Caller ID and Live status results now expose the national and international phone formats and available location fields returned by the API. These fields can be absent on earlier responses and are optional for existing callers.
+
 ## 1.13.1 — 2026-11-16
 
 - Existing Email verification and Emoji parse/convert methods now use GET query parameters. Method signatures, response models, API 2.2 selection and no-retry defaults are unchanged.

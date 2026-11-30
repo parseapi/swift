@@ -985,6 +985,9 @@ public struct Carrier: Codable, Sendable {
 	public let country: String?
 	public let type: String?
 	public let carrier: String?
+	public let national: String?
+	public let international: String?
+	public let timezone: String?
 	public let burner: Bool?
 	public let city: String?
 	public let state: String?
@@ -995,6 +998,12 @@ public struct Caller: Codable, Sendable {
 	public let phone: String?
 	public let valid: Bool
 	public let country: String?
+	public let type: String?
+	public let national: String?
+	public let international: String?
+	public let state: String?
+	public let stateName: String?
+	public let timezone: String?
 	/// CNAM record verbatim (all-caps telco artifact). Nil when no record,
 	/// outside NANP, or invalid.
 	public let caller: String?
@@ -1004,6 +1013,12 @@ public struct HLR: Codable, Sendable {
 	public let phone: String?
 	public let valid: Bool
 	public let country: String?
+	public let type: String?
+	public let national: String?
+	public let international: String?
+	public let state: String?
+	public let stateName: String?
+	public let timezone: String?
 	/// Assigned to a subscriber at the last check. Nil means unconfirmed.
 	public let live: Bool?
 	/// Handset reachable at the last check. Nil means unconfirmed.
