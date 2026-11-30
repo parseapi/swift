@@ -70,7 +70,13 @@ AddressSuggestion: struct AddressSuggestion
 Caller.caller: let caller: String?
 Caller.country: let country: String?
 Caller.init(from:): init(from decoder: any Decoder) throws
+Caller.international: let international: String?
+Caller.national: let national: String?
 Caller.phone: let phone: String?
+Caller.state: let state: String?
+Caller.stateName: let stateName: String?
+Caller.timezone: let timezone: String?
+Caller.type: let type: String?
 Caller.valid: let valid: Bool
 Caller: conformsTo Swift.Decodable
 Caller: conformsTo Swift.Encodable
@@ -108,9 +114,12 @@ Carrier.carrier: let carrier: String?
 Carrier.city: let city: String?
 Carrier.country: let country: String?
 Carrier.init(from:): init(from decoder: any Decoder) throws
+Carrier.international: let international: String?
+Carrier.national: let national: String?
 Carrier.phone: let phone: String?
 Carrier.state: let state: String?
 Carrier.stateName: let stateName: String?
+Carrier.timezone: let timezone: String?
 Carrier.type: let type: String?
 Carrier.valid: let valid: Bool
 Carrier: conformsTo Swift.Decodable
@@ -1509,15 +1518,21 @@ EmojiVariant: struct EmojiVariant
 HLR.connected: let connected: Bool?
 HLR.country: let country: String?
 HLR.init(from:): init(from decoder: any Decoder) throws
+HLR.international: let international: String?
 HLR.live: let live: Bool?
 HLR.mcc: let mcc: String?
 HLR.mnc: let mnc: String?
+HLR.national: let national: String?
 HLR.network: let network: String?
 HLR.originalNetwork: let originalNetwork: String?
 HLR.phone: let phone: String?
 HLR.roaming: let roaming: Bool?
 HLR.roamingCountry: let roamingCountry: String?
 HLR.roamingNetwork: let roamingNetwork: String?
+HLR.state: let state: String?
+HLR.stateName: let stateName: String?
+HLR.timezone: let timezone: String?
+HLR.type: let type: String?
 HLR.valid: let valid: Bool
 HLR: conformsTo Swift.Decodable
 HLR: conformsTo Swift.Encodable
