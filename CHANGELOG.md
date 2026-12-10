@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0
+
+- Select HTTP API 2.4.0. Review renamed fields and native City and Company lookup methods before upgrading. Collection continuation uses the returned `next` path.
+
 ## 1.14.0 — 2026-11-30
 
 - Carrier, Caller ID and Live status results now expose the national and international phone formats and available location fields returned by the API. These fields can be absent on earlier responses and are optional for existing callers.
