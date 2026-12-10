@@ -2,6 +2,13 @@ import Foundation
 import Testing
 @testable import ParseAPI
 @Suite struct NaturalContract {
+ @Test func useragent24DecodesClientAndBothArchitectures() throws {
+  let data = Data(#"{"useragent":"fixture","client":{"name":"Chrome","type":"browser","version":"131","category":null,"vendor":null,"url":null,"engine":{"name":"Blink","version":"131"},"brands":[]},"device":{"type":"desktop","architecture":"arm64","touchscreen":false},"os":{"name":"Linux","platform":"x64","version":null},"bot":false,"mobile":false,"headless":false}"#.utf8)
+  let result = try JSONDecoder().decode(Useragent.self, from: data)
+  #expect(result.client?.engine?.version == "131")
+  #expect(result.device?.architecture == "arm64")
+  #expect(result.os?.platform == "x64")
+ }
  @Test func approvedPayloadsDecodeAtNaturalHomes() throws {
   let url=URL(fileURLWithPath:#filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/approved-2.1.json")
   let rows=try JSONSerialization.jsonObject(with:Data(contentsOf:url)) as! [[String:Any]]
@@ -28,7 +35,8 @@ default:throw CocoaError(.coderReadCorrupt)
    for key in row["fields"] as! [String] {
     // Historical State ISO inputs re-encode using the current canonical key.
     let encodedKey = (row["product"] as? String == "state" && key == "iso_subdivision") ? "iso_code" : key
-    let want=field(body,key),got=field(actual,encodedKey)
+    let original=field(body,key),got=field(actual,encodedKey)
+    let want:Any? = key == "asn" && original is String ? Int((original as! String).dropFirst(2)) : original
     if want==nil { #expect(got==nil) } else { #expect((got as? NSObject)?.isEqual(want)==true,Comment(rawValue:"\(row["id"]!):\(key)")) }
    }
   }

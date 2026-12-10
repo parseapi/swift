@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import ParseAPI
 
-private let directoryProfileJSON = #"{"id":"co_222222222222","name":"Example","country":"US","website":null,"listings":[{"exchange":"Future Exchange","symbol":"A/B"}],"address":null,"future":true,"legal_name":"Example Inc.","aliases":[],"jurisdiction":{"country":"US","state":null},"status":"future-status","websites":[{"domain":"example.com","url":null}],"identifiers":[{"type":"registration","authority":"future:registry","value":"0000123"}],"incorporated":null,"addresses":[{"type":"future-role","street":null,"city":"Example City","state":null,"postal":null,"country":"US"}],"industries":[{"type":"future-scheme","code":"001","name":null}],"parent":null,"description":null,"logo":null,"socials":[],"founded":{"value":"2006","precision":"year"},"sources":[{"type":"website","url":"https://example.com/","fields":["founded"],"observed_at":"2026-09-23T17:35:06.956Z","updated_at":null,"future":true}]}"#
-private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name":"Example","country":"US","website":null,"listings":[{"exchange":"Future Exchange","symbol":"A/B"}],"address":null,"future":true,"match":{"field":"future-field","value":"0000123","type":"future-scheme","authority":null,"exchange":null,"future":true},"legal_name":"Example Inc.","aliases":[],"jurisdiction":{"country":"US","state":null},"status":"future-status","websites":[{"domain":"example.com","url":null}],"identifiers":[{"type":"registration","authority":"future:registry","value":"0000123"}],"incorporated":null,"addresses":[{"type":"future-role","street":null,"city":"Example City","state":null,"postal":null,"country":"US"}],"industries":[{"type":"future-scheme","code":"001","name":null}],"parent":null,"description":null,"logo":null,"socials":[],"founded":{"value":"2006","precision":"year"},"sources":[{"type":"website","url":"https://example.com/","fields":["founded"],"observed_at":"2026-09-23T17:35:06.956Z","updated_at":null,"future":true}]}],"next":"opaque+/="}"#
+private let directoryProfileJSON = #"{"id":"co_222222222222","name":"Example","country":"US","website":null,"listings":[{"exchange":"Future Exchange","symbol":"A/B"}],"address":null,"future":true,"legal_name":"Example Inc.","aliases":[],"jurisdiction":{"country":"US","state":null},"status":"future-status","websites":[{"domain":"example.com","url":null}],"identifiers":[{"type":"registration","authority":"future:registry","value":"0000123"}],"incorporated":null,"addresses":[{"type":"future-role","street":null,"city":"Example City","state":null,"postal":null,"country":"US"}],"industries":[{"type":"future-scheme","code":"001","name":null}],"parent":null,"description":null,"logo":null,"socials":[],"founded":2006,"sources":[{"type":"website","url":"https://example.com/","fields":["founded"],"observed_at":"2026-09-23T17:35:06.956Z","updated_at":null,"future":true}]}"#
+private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name":"Example","country":"US","website":null,"listings":[{"exchange":"Future Exchange","symbol":"A/B"}],"address":null,"future":true,"match":{"field":"future-field","value":"0000123","type":"future-scheme","authority":null,"exchange":null,"future":true},"legal_name":"Example Inc.","aliases":[],"jurisdiction":{"country":"US","state":null},"status":"future-status","websites":[{"domain":"example.com","url":null}],"identifiers":[{"type":"registration","authority":"future:registry","value":"0000123"}],"incorporated":null,"addresses":[{"type":"future-role","street":null,"city":"Example City","state":null,"postal":null,"country":"US"}],"industries":[{"type":"future-scheme","code":"001","name":null}],"parent":null,"description":null,"logo":null,"socials":[],"founded":2006,"sources":[{"type":"website","url":"https://example.com/","fields":["founded"],"observed_at":"2026-09-23T17:35:06.956Z","updated_at":null,"future":true}]}],"next":"opaque+/="}"#
 
 @Suite struct CompanyDirectoryTests {
  @Test func canonicalCollections() throws {
@@ -17,10 +17,10 @@ private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name"
  @Test func routesSelectorsAndResponseFields() async throws {
   let stub = StubTransport([(200,directoryProfileJSON,[:]),(200,directoryProfileJSON,[:]),(200,directorySearchJSON,[:]),(200,directorySearchJSON,[:]),(200,directorySearchJSON,[:]),(200,directorySearchJSON,[:])])
   let c = try makeClient(stub)
-  let profile = try await c.companyId("co_/ ?",deep:true)
+  let profile = try await c.company(id: "co_/ ?", deep: true)
  #expect(profile.identifiers?.first?.value == "0000123")
  #expect(profile.status == "future-status" && profile.socials?.isEmpty == true)
- #expect(profile.founded?.precision == "year" && profile.sources?.first?.updatedAt == nil)
+ #expect(profile.founded == 2006 && profile.sources?.first?.updatedAt == nil)
  #expect(profile.jurisdiction?.state == nil)
   _ = try await c.companyId("co_222222222222")
   let search = try await c.companySearch(query:"A & B",country:"US",limit:2,cursor:"opaque+/=",deep:true)
@@ -30,8 +30,8 @@ private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name"
   _ = try await c.companySearch(ticker:"A/B",exchange:"Future Exchange")
   _ = try await c.companySearch(identifier:"0000123",authority:"future:registry")
   let expected = [
-   "/company/id/co_%2F%20%3F?deep=true", "/company/id/co_222222222222",
-   "/company?q=A%20%26%20B&country=US&limit=2&cursor=opaque%2B%2F%3D&deep=true",
+   "/company/id/co_%2F%20%3F", "/company/id/co_222222222222",
+   "/company?q=A%20%26%20B&country=US&limit=2&cursor=opaque%2B%2F%3D",
    "/company?domain=https%3A%2F%2Fsub.example.com%2Fa%3Fb%3D1",
    "/company?ticker=A%2FB&exchange=Future%20Exchange",
    "/company?identifier=0000123&authority=future%3Aregistry"
@@ -39,7 +39,7 @@ private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name"
  #expect(stub.requests.count == expected.count)
   for (request,path) in zip(stub.requests,expected) {
  #expect(request.url?.absoluteString == "https://api.parseapi.com"+path)
- #expect(request.value(forHTTPHeaderField:"X-API-Version") == "2.2.0")
+ #expect(request.value(forHTTPHeaderField:"X-API-Version") == "2.4.0")
   }
  }
  @Test func oldEmptyPartialAndFutureDeep() throws {
@@ -49,8 +49,8 @@ private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name"
  #expect(value.socials == nil && value.sources == nil && value.founded == nil && value.employees == nil)
    if suffix.isEmpty { }
   }
-  let value=try decoder.decode(CompanyProfile.self,from:Data(#"{"id":"co_222222222222","name":"Example","listings":[],"socials":[],"sources":[],"founded":{"value":"spring 2006","precision":"season"}}"#.utf8))
- #expect(value.socials?.isEmpty == true && value.sources?.isEmpty == true && value.founded?.precision == "season")
+  let value=try decoder.decode(CompanyProfile.self,from:Data(#"{"id":"co_222222222222","name":"Example","listings":[],"socials":[],"sources":[],"founded":2006}"#.utf8))
+ #expect(value.socials?.isEmpty == true && value.sources?.isEmpty == true && value.founded == 2006)
   let empty=try decoder.decode(CompanySearch.self,from:Data(#"{"companies":[],"next":null}"#.utf8))
  #expect(empty.companies.isEmpty && empty.next == nil)
  }
@@ -94,9 +94,9 @@ private let directorySearchJSON = #"{"companies":[{"id":"co_222222222222","name"
   _ = try await client.companySearch(country:"US",limit:2,cursor:"opaque+/=",deep:true,industry:"0700",industryType:"sic")
   _ = try await client.companySearch(query:"Example",deep:false,industry:"0700",industryType:"sic")
   let expected = [
-   ["q":"Example","country":"US","limit":"2","cursor":"old+/=","deep":"true"],
+   ["q":"Example","country":"US","limit":"2","cursor":"old+/="],
    ["country":"US"], ["industry":"0700","industry_type":"sic"],
-   ["country":"US","limit":"2","cursor":"opaque+/=","deep":"true","industry":"0700","industry_type":"sic"],
+   ["country":"US","limit":"2","cursor":"opaque+/=","industry":"0700","industry_type":"sic"],
    ["q":"Example","industry":"0700","industry_type":"sic"]
   ]
   for (request,wanted) in zip(stub.requests,expected) {

@@ -13,7 +13,7 @@ import Testing
  #expect(industry.naics == "31-33" && industry.parent == nil && industry.description == nil)
  #expect(industry.children?.first?.naics == "311")
   let search = try await c.industrySearch("coffee & tea", limit: 5)
- #expect(search.year == 2022 && search.results.isEmpty)
+ #expect(search.year == 2022 && search.results?.isEmpty == true)
  #expect(stub.requests[0].url!.absoluteString == "https://api.parseapi.com/industry/31-33")
  #expect(stub.requests[1].url!.absoluteString == "https://api.parseapi.com/industry?q=coffee%20%26%20tea&limit=5")
  }
@@ -25,7 +25,7 @@ import Testing
   let stub = StubTransport([(200, #"{"q":"sofware","year":2022,"country":"US","results":[{"naics":"541511","name":"Custom Computer Programming Services","level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","description":null,"children":[]},{"naics":"541511","name":"Custom Computer Programming Services","level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","match":null,"description":null,"children":[],"exclusions":null},{"naics":"541511","name":"Custom Computer Programming Services","level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","match":{"field":"future-field","text":"Future matching evidence","corrections":[],"future":true},"description":null,"children":[],"exclusions":[]},{"naics":"541511","name":"Custom Computer Programming Services","level":6,"parent":"54151","parent_name":"Computer Systems Design and Related Services","match":{"field":"term","text":"Computer software programming services","corrections":[{"from":"sofware","to":"software"}]},"future":true,"description":null,"children":[],"exclusions":[{"description":"Designing integrated computer systems","codes":[{"naics":"541512","name":"Computer Systems Design Services"}]},{"description":"Activities classified elsewhere","codes":[]}]}]}"#, [:])])
   let client = try makeClient(stub)
   let search = try await client.industrySearch("sofware")
-  let results: [NAICSSearchItem] = search.results
+  let results: [NAICSSearchItem] = try #require(search.results)
  #expect(results[0].exclusions == nil && results[0].match == nil)
  #expect(results[1].exclusions == nil && results[1].match == nil)
  #expect(results[2].exclusions?.isEmpty == true)

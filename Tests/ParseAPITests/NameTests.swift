@@ -10,7 +10,7 @@ import Testing
  #expect(result.short == "R.J. Smith")
  #expect(result.directory == "Smith, Robert James")
  #expect(result.initials == "RJS")
- #expect(stub.requests[0].url?.absoluteString == "https://api.parseapi.com/name/Robert%20James%20Smith?country=US&deep=true&name_locale=en-GB")
+ #expect(stub.requests[0].url?.absoluteString == "https://api.parseapi.com/name/Robert%20James%20Smith?country=US&name_locale=en-GB")
 		let oldDeep: (String, Bool) async throws -> Name = client.name
 		let oldCountry: (String, String?, Bool) async throws -> Name = client.name
 		_ = try await oldDeep("Andrea", true)

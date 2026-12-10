@@ -15,7 +15,7 @@ import Testing
 			let stub = StubTransport(body: #"{"country":"ZZ","name":"Fixture","continent":"EU","iso_numeric":0,"iso_alpha3":"ZZZ"}"#)
 			_ = try await makeClient(stub).country("ZZ", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -32,7 +32,7 @@ import Testing
 			let stub = StubTransport(body: #"{"state":"X","name":"Fixture","country":"ZZ","population":0}"#)
 			_ = try await makeClient(stub).state("X", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -49,7 +49,7 @@ import Testing
 			let stub = StubTransport(body: #"{"district":"D1","name":"Fixture","country":"ZZ","population":0}"#)
 			_ = try await makeClient(stub).district("D1", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -66,7 +66,7 @@ import Testing
 			let stub = StubTransport(body: #"{"name":"Fixture","country":"ZZ","id":null,"population":0}"#)
 			_ = try await makeClient(stub).city("Fixture", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -83,7 +83,7 @@ import Testing
 			let stub = StubTransport(body: #"{"postal":"12345","country":"ZZ","population":0,"neighbors":[]}"#)
 			_ = try await makeClient(stub).postal("12345", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -100,7 +100,7 @@ import Testing
 			let stub = StubTransport(body: #"{"latitude":0,"longitude":0,"timezone":"Etc/UTC","elevation":0,"elevation_ft":0,"resolution":30,"city":null}"#)
 			_ = try await makeClient(stub).point(0, 0, deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -117,7 +117,7 @@ import Testing
 			let stub = StubTransport(body: #"{"phone":"+123","valid":true,"state":"XY","timezone":null}"#)
 			_ = try await makeClient(stub).phone("+123", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -134,7 +134,7 @@ import Testing
 			let stub = StubTransport(body: #"{"phone":"+123","valid":true,"city":"Fixture"}"#)
 			_ = try await makeClient(stub).carrier("+123", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -151,7 +151,7 @@ import Testing
 			let stub = StubTransport(body: #"{"phone":"+123","valid":true,"live":false,"roaming":false,"mcc":null}"#)
 			_ = try await makeClient(stub).hlr("+123", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -169,7 +169,7 @@ import Testing
 			let stub = StubTransport(body: #"{"language":"en","name":"English","direction":"ltr","iso_alpha3":"eng","countries":[]}"#)
 			_ = try await makeClient(stub).language("en", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -186,7 +186,7 @@ import Testing
 			let stub = StubTransport(body: #"{"name":"Fixture","valid":true,"gender":null,"salutation":null}"#)
 			_ = try await makeClient(stub).name("Fixture", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -203,7 +203,7 @@ import Testing
 			let stub = StubTransport(body: #"{"timezone":"Etc/UTC","at":"1970-01-01T00:00:00+00:00","unix":0,"offset":"+00:00","dst":false,"offset_seconds":0,"next_dst":null}"#)
 			_ = try await makeClient(stub).time("Etc/UTC", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -220,7 +220,7 @@ import Testing
 			let stub = StubTransport(body: #"{"date":"1970-01-01","valid":true,"unix":0,"year":1970}"#)
 			_ = try await makeClient(stub).date("1970-01-01", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -237,7 +237,7 @@ import Testing
 			let stub = StubTransport(body: #"{"latitude":0,"longitude":0,"current":{"temperature":0,"dewpoint":0}}"#)
 			_ = try await makeClient(stub).weather(0, 0, deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -254,7 +254,7 @@ import Testing
 			let stub = StubTransport(body: #"{"emoji":"😀","name":"Fixture","shortcodes":[":grin:"],"hex":"1F600","skins":[]}"#)
 			_ = try await makeClient(stub).emoji("😀", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -271,7 +271,7 @@ import Testing
 			let stub = StubTransport(body: #"{"company":"123","valid":true,"gst":false,"country_name":"Fixture"}"#)
 			_ = try await makeClient(stub).company("123", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -288,7 +288,7 @@ import Testing
 			let stub = StubTransport(body: #"{"naics":"123","name":"Fixture","level":3,"country":"US","year":2022,"description":"Definition","children":[]}"#)
 			_ = try await makeClient(stub).industry("123", deep: depth)
 			let query = URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
- #expect(query.contains { $0.name == "deep" && $0.value == "true" } == depth)
+ #expect(!query.contains { $0.name == "deep" })
  #expect(stub.requests.count == 1)
 		}
 	}
@@ -297,59 +297,59 @@ import Testing
 		let stub0 = StubTransport(body: #"{"state":"X","country":"ZZ","districts":[{"district":"D","name":"Fixture","population":0}]}"#)
 		let districts = try await makeClient(stub0).stateDistricts("X", deep: true)
  #expect(districts.districts.first?.population == 0)
- #expect(stub0.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub0.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub0.requests.count == 1)
 		let stub1 = StubTransport(body: #"{"name":"Fixture","country":"ZZ","id":null}"#)
 		_ = try await makeClient(stub1).cityId("city_23456789abcd", deep: true)
- #expect(stub1.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub1.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub1.requests.count == 1)
 		let stub2 = StubTransport(body: #"{"name":"Fixture","country":"ZZ","id":null,"distance":0,"distance_mi":0}"#)
 		_ = try await makeClient(stub2).cityNearest(0, 0, deep: true)
- #expect(stub2.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub2.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub2.requests.count == 1)
 		let stub3 = StubTransport(body: #"{"q":"fi","cities":[{"name":"Fixture","country":"ZZ","id":null,"population":0}]}"#)
 		_ = try await makeClient(stub3).citySearch("fi", deep: true)
- #expect(stub3.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub3.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub3.requests.count == 1)
 		let stub4 = StubTransport(body: #"{"city":"Fixture","country":"ZZ","radius":40,"unit":"km","nearby":[{"name":"Nearby","country":"ZZ","id":null,"distance":0,"distance_mi":0}]}"#)
 		_ = try await makeClient(stub4).cityNearby("Fixture", deep: true)
- #expect(stub4.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub4.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub4.requests.count == 1)
 		let stub5 = StubTransport(body: #"{"postal":"12345","country":"ZZ","radius":40,"unit":"km","nearby":[{"postal":"OTHER","country":"ZZ","distance":0,"distance_mi":0,"metros":[]}],"metros":null}"#)
 		_ = try await makeClient(stub5).postalNearby("12345", deep: true)
- #expect(stub5.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub5.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub5.requests.count == 1)
 		let stub6 = StubTransport(body: #"{"country":"ZZ","distance":0,"distance_mi":0,"from":{"postal":"12345","metros":[]},"to":{"postal":"23456"}}"#)
 		_ = try await makeClient(stub6).postalDistance("12345", "23456", deep: true)
- #expect(stub6.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub6.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub6.requests.count == 1)
 		let stub7 = StubTransport(body: #"{"q":"fixture","country":"US","year":2022,"results":[{"naics":"123","name":"Fixture","level":3,"match":{"field":"term","text":"Fixture","corrections":[]},"children":[]}]}"#)
 		_ = try await makeClient(stub7).industrySearch("fixture", deep: true)
- #expect(stub7.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub7.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub7.requests.count == 1)
 		let stub8 = StubTransport(body: #"{"q":"grin","emojis":[{"emoji":"😀","name":"Fixture","shortcodes":[],"skins":[]}]}"#)
 		_ = try await makeClient(stub8).emojiSearch("grin", deep: true)
- #expect(stub8.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub8.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub8.requests.count == 1)
-		let stub9 = StubTransport(body: #"{"timezone":"UTC","to":{"timezone":"UTC","offset":"+00:00","dst":false,"at":"1970-01-01T00:00:00+00:00","offset_seconds":0}}"#)
+		let stub9 = StubTransport(body: #"{"timezone":"UTC","to":[{"timezone":"UTC","offset":"+00:00","dst":false,"at":"1970-01-01T00:00:00+00:00","offset_seconds":0}]}"#)
 		_ = try await makeClient(stub9).timeAt(0, 0, to: "UTC", deep: true)
- #expect(stub9.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub9.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub9.requests.count == 1)
 		let stub10 = StubTransport(body: #"{"timezone":"UTC"}"#)
 		_ = try await makeClient(stub10).timezone("UTC", deep: true)
- #expect(stub10.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub10.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub10.requests.count == 1)
 		let stub11 = StubTransport(body: #"{"timezone":"UTC"}"#)
 		_ = try await makeClient(stub11).timezoneAt(0, 0, deep: true)
- #expect(stub11.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub11.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub11.requests.count == 1)
 		let stub12 = StubTransport(body: #"{"date":"1970-01-01","valid":true}"#)
 		_ = try await makeClient(stub12).dateToday(deep: true)
- #expect(stub12.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub12.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub12.requests.count == 1)
 		let stub13 = StubTransport(body: #"{"name":"Fixture","valid":true}"#)
 		_ = try await makeClient(stub13).name("Fixture", country: "US", deep: true)
- #expect(stub13.requests[0].url!.query!.contains("deep=true"))
+ #expect(stub13.requests[0].url!.query?.contains("deep=") != true)
  #expect(stub13.requests.count == 1)
 	}
 }

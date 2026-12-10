@@ -59,7 +59,7 @@ public struct CompanyProfileEmployees: Codable, Sendable {
 	public let scope: String
 	/// Open string, currently reported.
 	public let method: String
-	public let approximate: Bool
+	public let approximate: Bool?
 
 	private enum CodingKeys: String, CodingKey { case count, asOf, basis, scope, method, approximate }
 	public init(from decoder: Decoder) throws {
@@ -70,7 +70,7 @@ public struct CompanyProfileEmployees: Codable, Sendable {
 		scope = try values.decode(String.self, forKey: .scope)
 		// Retain the published getter, with an empty value when metadata is omitted.
 		method = values.contains(.method) ? try values.decode(String.self, forKey: .method) : ""
-		approximate = try values.decode(Bool.self, forKey: .approximate)
+		approximate = try values.decodeIfPresent(Bool.self, forKey: .approximate)
 	}
 }
 
@@ -170,7 +170,7 @@ public struct CompanyProfileDeep: Codable, Sendable {
 	public let socials: [String]?
 	public let phones: [CompanyProfilePhone]?
 	public let emails: [CompanyProfileEmail]?
-	public let founded: CompanyProfileFounding?
+	public let founded: Int?
 	public let employees: CompanyProfileEmployees?
 	public let registrations: [CompanyProfileRegistration]?
 	/// Attribution for projected enrichment fields only, not the entire legal profile.
@@ -216,7 +216,7 @@ public struct CompanyProfile: Codable, Sendable {
 	public let socials: [String]?
 	public let phones: [CompanyProfilePhone]?
 	public let emails: [CompanyProfileEmail]?
-	public let founded: CompanyProfileFounding?
+	public let founded: Int?
 	public let employees: CompanyProfileEmployees?
 	public let registrations: [CompanyProfileRegistration]?
 	/// Attribution for projected enrichment fields only, not the entire legal profile.
@@ -253,7 +253,7 @@ public struct CompanyCandidate: Codable, Sendable {
 	public let socials: [String]?
 	public let phones: [CompanyProfilePhone]?
 	public let emails: [CompanyProfileEmail]?
-	public let founded: CompanyProfileFounding?
+	public let founded: Int?
 	public let employees: CompanyProfileEmployees?
 	public let registrations: [CompanyProfileRegistration]?
 	/// Attribution for projected enrichment fields only, not the entire legal profile.

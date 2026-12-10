@@ -22,13 +22,32 @@ public struct TimeZonesOptions: Sendable {
 	public var abbreviation: String?
 	public var dst: Bool?
 	public var observesDst: Bool?
-	public var at: String?
+	public var datetime: String?
+	@available(*, deprecated, renamed: "datetime")
+	public var at: String? { get { datetime } set { datetime = newValue } }
 	public var details: Bool
 	public var sort: String?
 	public init(country: String? = nil, area: String? = nil, offset: String? = nil, abbreviation: String? = nil, dst: Bool? = nil, observesDst: Bool? = nil, at: String? = nil, details: Bool = false, sort: String? = nil) {
 		self.country = country; self.area = area; self.offset = offset; self.abbreviation = abbreviation
-		self.dst = dst; self.observesDst = observesDst; self.at = at; self.details = details; self.sort = sort
+		self.dst = dst; self.observesDst = observesDst; self.datetime = at; self.details = details; self.sort = sort
 	}
+	public init(country: String? = nil, area: String? = nil, offset: String? = nil, abbreviation: String? = nil, dst: Bool? = nil, observesDst: Bool? = nil, datetime: String, details: Bool = false, sort: String? = nil) {
+		self.init(country: country, area: area, offset: offset, abbreviation: abbreviation, dst: dst, observesDst: observesDst, at: datetime, details: details, sort: sort)
+	}
+}
+
+/// Public identity fields of an exact lookup choice.
+public struct LookupMatch: Decodable, Sendable {
+	public let id: String?
+	public let name: String?
+	public let nameLocal: String?
+	public let country: String?
+	public let countryName: String?
+	public let state: String?
+	public let stateName: String?
+	public let type: String?
+	public let county: String?
+	public let emoji: String?
 }
 
 /// Every non-2xx response from the API. Branch on `code`, never on `message`.
@@ -46,6 +65,8 @@ public struct ParseAPIError: Error, LocalizedError, Sendable {
 	public let retryAfter: String?
 
 	/// Structured HTTP409 ambiguity identities only.
+	public internal(set) var matches: [LookupMatch]? = nil
+	public internal(set) var countries: [String]? = nil
 	public internal(set) var candidates: [CityAmbiguityCandidate]? = nil
 
 	init(status: Int, code: String, message: String, docs: String?, requestId: String?, retryAfter: String? = nil) {
@@ -77,7 +98,7 @@ final class ParseAPIRedirectDelegate: NSObject, URLSessionTaskDelegate {
 public final class ParseAPI: Sendable {
 	static let version = "1.14.0"
 	// The response types' wire contract. Changes require a reviewed major SDK release.
-	private static let apiVersion = "2.2.0"
+	private static let apiVersion = "2.4.0"
 	private static let retryStatus: Set<Int> = [429, 500, 502, 503, 504]
 	private static let retryAfterCapSeconds: Double = 5
 
@@ -282,6 +303,12 @@ public final class ParseAPI: Sendable {
 	public func cityId(_ id: String, deep: Bool = false) async throws -> City {
 		try await get("/city/id/\(enc(id))", query: deepQuery(deep))
 	}
+
+	/// Fetch a city by its stable directory ID.
+	@_disfavoredOverload
+	public func city(id: String, deep: Bool = false, lang: String? = nil) async throws -> City {
+		try await cityId(id, deep: deep, lang: lang)
+	}
 	/// Select translated display names for this request.
 	public func cityId(_ id: String, deep: Bool = false, lang: String?) async throws -> City {
 		try await get("/city/id/\(enc(id))", query: [("lang", lang)] + deepQuery(deep))
@@ -299,8 +326,18 @@ public final class ParseAPI: Sendable {
 		try await get("/city", query: [("lat", num(lat)), ("lon", num(lon))] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
+	@_disfavoredOverload
+	public func cityNearest(latitude: Double, longitude: Double, deep: Bool = false, lang: String? = nil) async throws -> CityNearest {
+		try await cityNearest(latitude, longitude, deep: deep, lang: lang)
+	}
+
 	public func cityNearest(_ lat: Double, _ lon: Double, deep: Bool = false, lang: String?) async throws -> CityNearest {
 		try await get("/city", query: [("lang", lang)] + [("lat", num(lat)), ("lon", num(lon))] + deepQuery(deep))
+	}
+
+	@_disfavoredOverload
+	public func cityNearby(id: String, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, cursor: String? = nil, page: Bool = false, lang: String? = nil) async throws -> CityNearby {
+		try await get("/city/id/\(enc(id))/nearby", query: [("radius", radius.map(num)), ("unit", unit), ("limit", limit.map(String.init)), ("cursor", cursor), ("lang", lang)])
 	}
 
 	public func cityNearby(_ name: String, radius: Double? = nil, unit: String? = nil, country: String? = nil, state: String? = nil, limit: Int? = nil, deep: Bool = false) async throws -> CityNearby {
@@ -329,7 +366,12 @@ public final class ParseAPI: Sendable {
 	}
 
 	public func cityId(_ id: String, options: CityOptions) async throws -> City {
-		try await get("/city/id/\(enc(id))", query: [("romanized", options.romanized ? "true" : nil), ("hierarchy", options.hierarchy ? "true" : nil), ("lang", options.lang)] + deepQuery(options.deep))
+		try await get("/city/id/\(enc(id))", query: [("lang", options.lang)] + deepQuery(options.deep))
+	}
+
+	@_disfavoredOverload
+	public func city(id: String, options: CityOptions) async throws -> City {
+		try await cityId(id, options: options)
 	}
 
 	public func citySearch(_ query: String, limit: Int? = nil, options: CityOptions) async throws -> CitySearch {
@@ -337,6 +379,11 @@ public final class ParseAPI: Sendable {
 	}
 
 	/// Nearest eligible stored center within 2,000 km, without containment inference.
+	@_disfavoredOverload
+	public func cityNearest(latitude: Double, longitude: Double, options: CityOptions) async throws -> CityNearest {
+		try await cityNearest(latitude, longitude, options: options)
+	}
+
 	public func cityNearest(_ lat: Double, _ lon: Double, options: CityOptions) async throws -> CityNearest {
 		try await get("/city", query: [("lat", num(lat)), ("lon", num(lon))] + cityQuery(options, nameMatching: false))
 	}
@@ -347,7 +394,7 @@ public final class ParseAPI: Sendable {
 
 	/// Browse stored cities. Reuse nextCursor with the same filters, limit and display options.
 	public func cityList(limit: Int? = nil, options: CityCollectionOptions = CityCollectionOptions()) async throws -> CityList {
-		try await get("/city", query: [("browse", "true"), ("limit", limit.map(String.init))] + cityCollectionQuery(options, nameMatching: false, paging: false))
+		try await get("/city", query: [("limit", limit.map(String.init))] + cityCollectionQuery(options, nameMatching: false))
 	}
 
 	/// Optional collection filters preserve the old search envelope unless paging is requested.
@@ -363,8 +410,13 @@ public final class ParseAPI: Sendable {
 	}
 
 	/// List stored city centers around a coordinate. Distances describe centers, not boundaries.
+	@_disfavoredOverload
+	public func cityNearbyCoordinates(latitude: Double, longitude: Double, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, options: CityCollectionOptions = CityCollectionOptions()) async throws -> CityNearbyCoordinates {
+		try await cityNearbyCoordinates(latitude, longitude, radius: radius, unit: unit, limit: limit, options: options)
+	}
+
 	public func cityNearbyCoordinates(_ lat: Double, _ lon: Double, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, options: CityCollectionOptions = CityCollectionOptions()) async throws -> CityNearbyCoordinates {
-		try await get("/city", query: [("lat", num(lat)), ("lon", num(lon)), ("nearby", "true"), ("radius", radius.map(num)), ("unit", unit), ("limit", limit.map(String.init))] + cityCollectionQuery(options, nameMatching: false, paging: false))
+		try await get("/city", query: [("lat", num(lat)), ("lon", num(lon)), ("nearby", "true"), ("radius", radius.map(num)), ("unit", unit), ("limit", limit.map(String.init))] + cityCollectionQuery(options, nameMatching: false))
 	}
 
     
@@ -382,7 +434,7 @@ public final class ParseAPI: Sendable {
     }
 
     public func cityAncestors(_ id: String, options: CityAncestorsOptions = CityAncestorsOptions()) async throws -> CityRelations {
-        try await get("/city/id/\(enc(id))/ancestors", query: [("romanized", options.romanized ? "true" : nil), ("hierarchy", options.hierarchy ? "true" : nil), ("lang", options.lang)] + deepQuery(options.deep))
+        try await get("/city/id/\(enc(id))/ancestors", query: [("lang", options.lang)] + deepQuery(options.deep))
     }
 
     public func citySiblings(_ id: String, options: CityRelationsOptions = CityRelationsOptions()) async throws -> CityRelations {
@@ -396,14 +448,14 @@ public final class ParseAPI: Sendable {
     }
 
     private func cityRelationsQuery(_ options: CityRelationsOptions) -> [(String, String?)] {
-        [("romanized", options.romanized ? "true" : nil), ("limit", options.limit.map(String.init)), ("cursor", options.cursor), ("hierarchy", options.hierarchy ? "true" : nil), ("lang", options.lang)] + deepQuery(options.deep)
+        [("limit", options.limit.map(String.init)), ("cursor", options.cursor), ("lang", options.lang)] + deepQuery(options.deep)
     }
 
-	private func cityCollectionQuery(_ options: CityCollectionOptions, nameMatching: Bool, strict: Bool = false, paging: Bool = true) -> [(String, String?)] {
+	private func cityCollectionQuery(_ options: CityCollectionOptions, nameMatching: Bool, strict: Bool = false) -> [(String, String?)] {
 		var query: [(String, String?)] = [
-			("country", options.country), ("state", options.state), ("type", options.type), ("grain", options.grain),
-			("aliases", nameMatching && options.aliases ? "true" : nil), ("hierarchy", options.hierarchy ? "true" : nil),
-			("ambiguity", nameMatching && strict ? options.ambiguity : nil), ("romanized", options.romanized ? "true" : nil),
+			("country", options.country), ("state", options.state), ("type", options.type), ("level", options.level),
+			("aliases", nameMatching && options.aliases ? "true" : nil),
+			("ambiguity", nameMatching && strict ? options.ambiguity : nil),
 		]
 		query.append(contentsOf: [
 			("min_population", options.minPopulation.map(String.init)), ("max_population", options.maxPopulation.map(String.init)),
@@ -414,25 +466,19 @@ public final class ParseAPI: Sendable {
 			("timezones", options.timezones?.joined(separator: ",")), ("min_elevation", options.minElevation.map(num)),
 			("max_elevation", options.maxElevation.map(num)),
 		])
-		query.append(contentsOf: [("page", paging && options.page ? "true" : nil), ("cursor", options.cursor), ("lang", options.lang)])
+		query.append(contentsOf: [("cursor", options.cursor), ("lang", options.lang)])
 		query.append(contentsOf: deepQuery(options.deep))
 		return query
 	}
 
 	private func cityQuery(_ options: CityOptions, nameMatching: Bool, strict: Bool = true) -> [(String, String?)] {
-		[("country", options.country), ("state", options.state), ("type", options.type), ("grain", options.grain),
-		 ("aliases", nameMatching && options.aliases ? "true" : nil), ("hierarchy", options.hierarchy ? "true" : nil),
+		[("country", options.country), ("state", options.state), ("type", options.type), ("level", options.level),
+		 ("aliases", nameMatching && options.aliases ? "true" : nil),
 		 ("ambiguity", nameMatching && strict ? options.ambiguity : nil), ("lang", options.lang)] + deepQuery(options.deep)
 	}
 
-	private struct CitySpellingEnvelope: Decodable {
-		let q: String?
-		let data: [City]
-		let nextCursor: String?
-	}
 	private func citySpellingSearch(_ query: [(String, String?)]) async throws -> CitySearch {
-		let result: CitySpellingEnvelope = try await get("/city/search", query: query)
-		return CitySearch(q: result.q ?? query.first(where: { $0.0 == "q" })?.1 ?? "", country: nil, state: nil, cities: result.data, type: nil, grain: nil, aliases: nil, nextCursor: result.nextCursor)
+		try await get("/city/search", query: query)
 	}
 
 	/// One language by BCP 47 shortest code (en) or ISO 639-3 (eng).
@@ -448,6 +494,12 @@ public final class ParseAPI: Sendable {
 	/// Daily official reference cross rate. Pass date for a past day, amount to convert.
 	public func currencyRate(_ base: String, _ quote: String, date: String? = nil, amount: Double? = nil) async throws -> CurrencyRate {
 		try await get("/currency/\(enc(base))/\(enc(quote))", query: [("date", date), ("amount", amount.map(num))])
+	}
+
+	/// Quote one unit of the source currency in the destination currency.
+	@_disfavoredOverload
+	public func currencyRate(from base: String, to quote: String, date: String? = nil, amount: Double? = nil) async throws -> CurrencyRate {
+		try await currencyRate(base, quote, date: date, amount: amount)
 	}
 
 	public func language(_ code: String, deep: Bool = false) async throws -> Language {
@@ -558,7 +610,7 @@ public final class ParseAPI: Sendable {
 	}
 
 	/// Look up phone status at the last check. Live means assigned and connected means reachable at
-	/// that check. Cached results may be returned. Null means unconfirmed. Deep adds network
+	/// that check. Cached results may be returned. Null means unconfirmed. This check includes network
 	/// diagnostics within the same metered lookup. No automatic retries by default. Use a secret key on your server. App keys return 403.
 	public func hlr(_ number: String, country: String? = nil, deep: Bool = false) async throws -> HLR {
 		try await get("/hlr/\(enc(number))", query: [("country", country)] + deepQuery(deep))
@@ -570,7 +622,7 @@ public final class ParseAPI: Sendable {
 		try await get("/stack/\(enc(domain))", query: deepQuery(deep) + [("pretty", pretty ? "true" : nil)])
 	}
 
-	/// Check whether a domain is registered. Deep adds registration dates, registrar, status and DNSSEC on paid plans.
+	/// Check whether a domain is registered. Available registration details include dates, registrar, status and DNSSEC on paid plans.
 	public func domain(_ domain: String, deep: Bool = false) async throws -> Domain {
 		try await get("/domain/\(enc(domain))", query: deepQuery(deep))
 	}
@@ -621,7 +673,7 @@ public final class ParseAPI: Sendable {
 	/// Parses the given user agent string. It is sent as the User-Agent
 	/// header for this one request.
 	public func useragent(_ ua: String, deep: Bool = false) async throws -> Useragent {
-		try await get("/useragent", query: deepQuery(deep), userAgent: ua)
+		try await get("/useragent", query: [("ua", ua)])
 	}
 
 
@@ -666,45 +718,81 @@ public final class ParseAPI: Sendable {
 
 
 	/// Current local time, UTC by default. With to, offsetless at is source wall time.
+	public func time(_ timezone: String? = nil, datetime: String, to: String? = nil, lang: String? = nil, disambiguation: String? = nil) async throws -> Time {
+		let path = try timePath(timezone)
+		return try await get(path, query: [("datetime", datetime), ("to", to), ("lang", lang), ("disambiguation", disambiguation)])
+	}
+
+	public func timeAt(latitude: Double, longitude: Double, datetime: String, to: String? = nil, lang: String? = nil, disambiguation: String? = nil) async throws -> Time {
+		try await get("/time", query: [("lat", num(latitude)), ("lon", num(longitude)), ("datetime", datetime), ("to", to), ("lang", lang), ("disambiguation", disambiguation)])
+	}
+
+	public func time(source: TimeSource, datetime: String, to: String? = nil, lang: String? = nil, disambiguation: String? = nil) async throws -> Time {
+		try await time(source: source, at: datetime, to: to, lang: lang, disambiguation: disambiguation)
+	}
+
+	public func timezone(_ id: String, datetime: String, to: String? = nil, lang: String? = nil) async throws -> Timezone {
+		try await timezone(id, at: datetime, to: to, lang: lang)
+	}
+
+	public func timezoneAt(latitude: Double, longitude: Double, datetime: String, lang: String? = nil) async throws -> Timezone {
+		try await timezoneAt(latitude, longitude, at: datetime, lang: lang)
+	}
+
 	public func time(_ timezone: String? = nil, at: String? = nil, to: String? = nil, deep: Bool = false) async throws -> Time {
 		let path = try timePath(timezone)
-		return try await get(path, query: [("at", at), ("to", to)] + deepQuery(deep))
+		return try await get(path, query: [("datetime", at), ("to", to)] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
 	public func time(_ timezone: String? = nil, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> Time {
 		let path = try timePath(timezone)
-		return try await get(path, query: [("lang", lang)] + [("at", at), ("to", to)] + deepQuery(deep))
+		return try await get(path, query: [("lang", lang)] + [("datetime", at), ("to", to)] + deepQuery(deep))
 	}
 
 	/// Current local time at the coordinates, optionally converted to another zone.
 	public func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, to: String? = nil, deep: Bool = false) async throws -> Time {
-		try await get("/time", query: [("lat", num(lat)), ("lon", num(lon)), ("at", at), ("to", to)] + deepQuery(deep))
+		try await get("/time", query: [("lat", num(lat)), ("lon", num(lon)), ("datetime", at), ("to", to)] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
+	@_disfavoredOverload
+	public func timeAt(latitude: Double, longitude: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil) async throws -> Time {
+		try await timeAt(latitude, longitude, at: at, to: to, deep: deep, lang: lang)
+	}
+
 	public func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> Time {
-		try await get("/time", query: [("lang", lang)] + [("lat", num(lat)), ("lon", num(lon)), ("at", at), ("to", to)] + deepQuery(deep))
+		try await get("/time", query: [("lang", lang)] + [("lat", num(lat)), ("lon", num(lon)), ("datetime", at), ("to", to)] + deepQuery(deep))
 	}
 
 	/// Convert offsetless source wall time with compatible, earlier, later, or reject at clock changes. Explicit offsets select the instant directly.
 	public func time(_ timezone: String? = nil, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String) async throws -> Time {
 		let path = try timePath(timezone)
-		return try await get(path, query: [("lang", lang), ("at", at), ("to", to), ("disambiguation", disambiguation)] + deepQuery(deep))
+		return try await get(path, query: [("lang", lang), ("datetime", at), ("to", to), ("disambiguation", disambiguation)] + deepQuery(deep))
 	}
 
 	/// Convert offsetless coordinate-local wall time with compatible, earlier, later, or reject at clock changes.
+	@_disfavoredOverload
+	public func timeAt(latitude: Double, longitude: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String) async throws -> Time {
+		try await timeAt(latitude, longitude, at: at, to: to, deep: deep, lang: lang, disambiguation: disambiguation)
+	}
+
 	public func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String) async throws -> Time {
-		try await get("/time", query: [("lang", lang), ("lat", num(lat)), ("lon", num(lon)), ("at", at), ("to", to), ("disambiguation", disambiguation)] + deepQuery(deep))
+		try await get("/time", query: [("lang", lang), ("lat", num(lat)), ("lon", num(lon)), ("datetime", at), ("to", to), ("disambiguation", disambiguation)] + deepQuery(deep))
 	}
 
 	/// Convert the same instant to 1-10 destination zones, preserving order and duplicates.
 	public func time(_ timezone: String? = nil, at: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String? = nil, targets: [String]) async throws -> Time {
 		let path = try timePath(timezone)
-		return try await get(path, query: [("at", at), ("lang", lang), ("disambiguation", disambiguation), ("targets", try timeTargets(targets))] + deepQuery(deep))
+		return try await get(path, query: [("datetime", at), ("lang", lang), ("disambiguation", disambiguation), ("to", try timeTargets(targets))] + deepQuery(deep))
 	}
 
 	/// Convert coordinate-local time to 1-10 zones, preserving order and duplicates.
+	@_disfavoredOverload
+	public func timeAt(latitude: Double, longitude: Double, at: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String? = nil, targets: [String]) async throws -> Time {
+		try await timeAt(latitude, longitude, at: at, deep: deep, lang: lang, disambiguation: disambiguation, targets: targets)
+	}
+
 	public func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String? = nil, targets: [String]) async throws -> Time {
-		try await get("/time", query: [("lat", num(lat)), ("lon", num(lon)), ("at", at), ("lang", lang), ("disambiguation", disambiguation), ("targets", try timeTargets(targets))] + deepQuery(deep))
+		try await get("/time", query: [("lat", num(lat)), ("lon", num(lon)), ("datetime", at), ("lang", lang), ("disambiguation", disambiguation), ("to", try timeTargets(targets))] + deepQuery(deep))
 	}
 
 	/// Search serving timezone IDs. Omit query to list all.
@@ -714,7 +802,7 @@ public final class ParseAPI: Sendable {
 
 	/// Filters supported identifiers at one instant. Abbreviations return candidates.
 	public func timeZones(_ query: String? = nil, options: TimeZonesOptions) async throws -> TimeZones {
-		try await get("/time/zones", query: [("q", query), ("country", options.country), ("area", options.area), ("offset", options.offset), ("abbreviation", options.abbreviation), ("dst", options.dst.map { $0 ? "true" : "false" }), ("observes_dst", options.observesDst.map { $0 ? "true" : "false" }), ("at", options.at), ("details", options.details ? "true" : nil), ("sort", options.sort)])
+		try await get("/time/zones", query: [("q", query), ("country", options.country), ("area", options.area), ("offset", options.offset), ("abbreviation", options.abbreviation), ("dst", options.dst.map { $0 ? "true" : "false" }), ("observes_dst", options.observesDst.map { $0 ? "true" : "false" }), ("datetime", options.datetime), ("details", options.details ? "true" : nil), ("sort", options.sort)])
 	}
 
 	/// Resolve an explicit location and convert its time. Ambiguity remains visible in location.
@@ -723,7 +811,7 @@ public final class ParseAPI: Sendable {
 			throw ParseAPIError(status: 0, code: "invalid_argument", message: "Pass to or targets, not both.", docs: nil, requestId: nil)
 		}
 		let targetValue = try targets.map { try timeTargets($0) }
-		return try await get("/time", query: timeSourceQuery(source) + [("at", at), ("to", to), ("targets", targetValue), ("lang", lang), ("disambiguation", disambiguation)] + deepQuery(deep))
+		return try await get("/time", query: timeSourceQuery(source) + [("datetime", at), ("to", targetValue ?? to), ("lang", lang), ("disambiguation", disambiguation)] + deepQuery(deep))
 	}
 
 	private func timeSourceQuery(_ source: TimeSource) throws -> [(String, String?)] {
@@ -761,20 +849,25 @@ public final class ParseAPI: Sendable {
 
 	/// Look up a named timezone, or convert a wall time with to.
 	public func timezone(_ id: String, at: String? = nil, to: String? = nil, deep: Bool = false) async throws -> Timezone {
-		try await get("/timezone/\(enc(id))", query: [("at", at), ("to", to)] + deepQuery(deep))
+		try await get("/timezone/\(enc(id))", query: [("datetime", at), ("to", to)] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
 	public func timezone(_ id: String, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> Timezone {
-		try await get("/timezone/\(enc(id))", query: [("lang", lang)] + [("at", at), ("to", to)] + deepQuery(deep))
+		try await get("/timezone/\(enc(id))", query: [("lang", lang)] + [("datetime", at), ("to", to)] + deepQuery(deep))
 	}
 
 	/// Coords in, zone out.
 	public func timezoneAt(_ lat: Double, _ lon: Double, at: String? = nil, deep: Bool = false) async throws -> Timezone {
-		try await get("/timezone", query: [("lat", num(lat)), ("lon", num(lon)), ("at", at)] + deepQuery(deep))
+		try await get("/timezone", query: [("lat", num(lat)), ("lon", num(lon)), ("datetime", at)] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
+	@_disfavoredOverload
+	public func timezoneAt(latitude: Double, longitude: Double, at: String? = nil, deep: Bool = false, lang: String? = nil) async throws -> Timezone {
+		try await timezoneAt(latitude, longitude, at: at, deep: deep, lang: lang)
+	}
+
 	public func timezoneAt(_ lat: Double, _ lon: Double, at: String? = nil, deep: Bool = false, lang: String?) async throws -> Timezone {
-		try await get("/timezone", query: [("lang", lang)] + [("lat", num(lat)), ("lon", num(lon)), ("at", at)] + deepQuery(deep))
+		try await get("/timezone", query: [("lang", lang)] + [("lat", num(lat)), ("lon", num(lon)), ("datetime", at)] + deepQuery(deep))
 	}
 
 	public func holiday(_ country: String, year: Int? = nil) async throws -> HolidayYear {
@@ -804,24 +897,39 @@ public final class ParseAPI: Sendable {
 		try await get("/holiday/\(enc(country))/\(enc(date))")
 	}
 
+	@_disfavoredOverload
+	public func elevation(latitude: Double, longitude: Double) async throws -> Elevation {
+		try await elevation(latitude, longitude)
+	}
+
 	public func elevation(_ lat: Double, _ lon: Double) async throws -> Elevation {
 		try await get("/elevation", query: [("lat", num(lat)), ("lon", num(lon))])
 	}
 
-	/// Resolve the country, state, district and timezone at coordinates. Deep adds terrain and compact
+	/// Resolve the country, state, district and timezone at coordinates. Eligible plans include terrain and compact
 	/// nearest-city context on every plan. The timezone ID stays in core. The nearest city is null
 	/// when none is within 200 km.
 	public func point(_ lat: Double, _ lon: Double, deep: Bool = false) async throws -> Point {
 		try await get("/point", query: [("lat", num(lat)), ("lon", num(lon))] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
+	@_disfavoredOverload
+	public func point(latitude: Double, longitude: Double, deep: Bool = false, lang: String? = nil) async throws -> Point {
+		try await point(latitude, longitude, deep: deep, lang: lang)
+	}
+
 	public func point(_ lat: Double, _ lon: Double, deep: Bool = false, lang: String?) async throws -> Point {
 		try await get("/point", query: [("lang", lang)] + [("lat", num(lat)), ("lon", num(lon))] + deepQuery(deep))
 	}
 
-	/// Get current conditions in metric and imperial units. Paid deep adds specialist current
-	/// measurements, forecasts and related detail. With deep, date selects a past UTC day (YYYY-MM-DD)
-	/// in history alongside current conditions. Date alone does not request history.
+	/// Get current conditions in metric and imperial units. Eligible plans include specialist current
+	/// measurements, forecasts and related detail. A date selects a past UTC day (YYYY-MM-DD)
+	/// in history alongside current conditions.
+	@_disfavoredOverload
+	public func weather(latitude: Double, longitude: Double, deep: Bool = false, date: String? = nil) async throws -> Weather {
+		try await weather(latitude, longitude, deep: deep, date: date)
+	}
+
 	public func weather(_ lat: Double, _ lon: Double, deep: Bool = false, date: String? = nil) async throws -> Weather {
 		try await get("/weather", query: [("lat", num(lat)), ("lon", num(lon)), ("date", date)] + deepQuery(deep))
 	}
@@ -859,7 +967,7 @@ public final class ParseAPI: Sendable {
 	public func emojiCatalog(_ options: EmojiCatalogOptions = .init()) async throws -> EmojiCatalog {
 		try await get("/emoji/catalog", query: [("lang", options.lang), ("category", options.category), ("subcategory", options.subcategory), ("version", options.version), ("max_version", options.maxVersion), ("include_skin_tones", options.includeSkinTones.map { $0 ? "true" : "false" })])
 	}
-	public func emojiConvert(_ text: String, direction: String, shortcodeSource: String) async throws -> EmojiConversion {
+	public func emojiConvert(_ text: String, direction: String, shortcodeSource: String = "cldr") async throws -> EmojiConversion {
 		try await get("/emoji/convert", query: [("text",text),("direction",direction),("shortcode_source",shortcodeSource)])
 	}
 
@@ -890,18 +998,26 @@ public final class ParseAPI: Sendable {
 		try await get("/address", query: [("q", query), ("country", country), ("postal", postal), ("city", city), ("state", state), ("ip", ip)])
 	}
 
+	@available(*, deprecated, message: "Use companySearch and company(id:).")
 	public func company(_ number: String, country: String? = nil, deep: Bool = false) async throws -> Company {
 		try await get("/company/\(enc(number))", query: [("country", country)] + deepQuery(deep))
 	}
 	/// Select translated display names for this request.
+	@available(*, deprecated, message: "Use companySearch and company(id:).")
 	public func company(_ number: String, country: String? = nil, deep: Bool = false, lang: String?) async throws -> Company {
 		try await get("/company/\(enc(number))", query: [("lang", lang)] + [("country", country)] + deepQuery(deep))
 	}
 
-	/// Retrieve a directory profile by stable co_ ID. Deep adds detail in the same pooled request.
+	/// Retrieve a directory profile by stable co_ ID. Available detail is included in the same request.
 	/// National company-number validation remains company(_:country:deep:).
 	public func companyId(_ id: String, deep: Bool = false) async throws -> CompanyProfile {
 		try await get("/company/id/\(enc(id))", query: deepQuery(deep))
+	}
+
+	/// Fetch a company by its stable directory ID.
+	@_disfavoredOverload
+	public func company(id: String, deep: Bool = false) async throws -> CompanyProfile {
+		try await companyId(id, deep: deep)
 	}
 
 	/// Use one selector or a country filter; the API validates combinations.
@@ -944,7 +1060,8 @@ public final class ParseAPI: Sendable {
 		deep ? [("deep", "true")] : []
 	}
 
-	private func get<T: Decodable>(_ path: String, query: [(String, String?)] = [], userAgent: String? = nil, body: Data? = nil) async throws -> T {
+	private func get<T: Decodable>(_ path: String, query parameters: [(String, String?)] = [], userAgent: String? = nil, body: Data? = nil) async throws -> T {
+		let query = parameters.filter { !["deep", "details", "page"].contains($0.0) }
 		var requestBody = body
 		var url = baseURL + path
 		let pairs = query.compactMap { name, value in
@@ -953,8 +1070,8 @@ public final class ParseAPI: Sendable {
 		if !pairs.isEmpty {
 			url += "?" + pairs.joined(separator: "&")
 		}
-		if requestBody == nil, ["/email/verify", "/emoji/parse", "/emoji/convert"].contains(path), url.utf8.count > 8000 {
-			let field = path == "/email/verify" ? "email" : "text"
+		if requestBody == nil, ["/email/verify", "/emoji/parse", "/emoji/convert", "/useragent"].contains(path), url.utf8.count > 8000 {
+			let field = ["/email/verify": "email", "/useragent": "ua"][path] ?? "text"
 			if let value = query.first(where: { $0.0 == field })?.1 {
 				requestBody = try JSONSerialization.data(withJSONObject: [field: value])
 				let remaining = query.filter { $0.0 != field }.compactMap { name, value in value.map { "\(name)=\(enc($0))" } }
@@ -967,7 +1084,7 @@ public final class ParseAPI: Sendable {
 
 		let product = path.split(separator: "/").first.map(String.init) ?? ""
 		let metered = path == "/email/verify" || ["carrier", "caller", "hlr", "litigator", "reassigned"].contains(product) ||
-			(["email", "vat", "address"].contains(product) && query.contains { $0.0 == "deep" && $0.1 == "true" })
+			(["email", "vat", "address"].contains(product) && parameters.contains { $0.0 == "deep" && $0.1 == "true" })
 		let retryLimit = retries ?? (metered ? 0 : 2)
 		var attempt = 0
 		while true {
@@ -1027,9 +1144,16 @@ public final class ParseAPI: Sendable {
 				requestId: body["request_id"] as? String,
 				retryAfter: retryAfter
 			)
+			if response.statusCode == 409 {
+				if error.code == "ambiguous_postal", let codes = body["countries"] as? [Any] {
+					error.countries = codes.compactMap { $0 as? String }.filter { $0.utf8.count == 2 && $0.utf8.allSatisfy { (65...90).contains($0) } }
+				} else if let rows = body["matches"] as? [Any] {
+					error.matches = lookupMatches(error.code, rows: rows)
+				}
+			}
             if response.statusCode == 409 && error.code == "ambiguous_city", let rows = body["candidates"] as? [Any] {
                 error.candidates = rows.prefix(2).compactMap { value in
-                    guard let row = value as? [String: Any], let id = row["id"] as? String, id.utf8.count == 17, id.range(of: "^city_[a-z0-9]{12}$", options: .regularExpression) != nil, row["object"] as? String == "city" else { return nil }
+                    guard let row = value as? [String: Any], let id = row["id"] as? String, id.utf8.count == 17, id.range(of: "^city_[a-z0-9]{12}$", options: .regularExpression) != nil, (row["object"] == nil || row["object"] as? String == "city") else { return nil }
                     var safe: [String: Any] = ["id": id, "object": "city"]
                     for key in ["name", "name_local", "country", "country_name", "state", "state_name", "type"] {
                         if row[key] is NSNull { safe[key] = NSNull() }
@@ -1041,6 +1165,40 @@ public final class ParseAPI: Sendable {
                 }
             }
             throw error
+		}
+	}
+
+	private func lookupMatches(_ code: String, rows: [Any]) -> [LookupMatch]? {
+		let fields: [String]
+		switch code {
+		case "ambiguous_city": fields = ["id", "name", "name_local", "country", "country_name", "state", "state_name", "type"]
+		case "ambiguous_company": fields = ["id", "name"]
+		case "ambiguous_state": fields = ["country", "state", "name", "type"]
+		case "ambiguous_county": fields = ["country", "state", "county", "name"]
+		case "ambiguous_emoji": fields = ["emoji", "name"]
+		default: return nil
+		}
+		let limit = ["ambiguous_city", "ambiguous_company"].contains(code) ? 2 : rows.count
+		return rows.prefix(limit).compactMap { item in
+			guard let row = item as? [String: Any] else { return nil }
+			if code == "ambiguous_city" {
+				guard let id = row["id"] as? String, id.range(of: #"^city_[23456789abcdefghjkmnpqrstuvwxyz]{12}$"#, options: .regularExpression) != nil,
+					  row["object"] == nil || row["object"] as? String == "city" else { return nil }
+			}
+			var choice = [String: Any]()
+			for key in fields {
+				if code == "ambiguous_city" && key != "id" {
+					if let value = row[key] as? String, value.count <= 255 { choice[key] = value }
+					continue
+				}
+				let nullable = (code == "ambiguous_state" && key == "type") || (code == "ambiguous_county" && key == "state")
+				guard row[key] is String || (nullable && row[key] is NSNull) else { return nil }
+				choice[key] = row[key]
+			}
+			guard let data = try? JSONSerialization.data(withJSONObject: choice) else { return nil }
+			let decoder = JSONDecoder()
+			decoder.keyDecodingStrategy = .convertFromSnakeCase
+			return try? decoder.decode(LookupMatch.self, from: data)
 		}
 	}
 

@@ -40,9 +40,9 @@ private actor CallCount {
 	}
 
 	@Test func timezoneConversionIsOptional() async throws {
-		let stub = StubTransport(body: #"{"timezone":"America/New_York","at":"2026-09-05T09:00:00-04:00","to":{"timezone":"Europe/London","offset":"+01:00","dst":true,"at":"2026-09-05T14:00:00+01:00","offset_minutes":60}}"#)
+		let stub = StubTransport(body: #"{"timezone":"America/New_York","at":"2026-09-05T09:00:00-04:00","to":[{"timezone":"Europe/London","offset":"+01:00","dst":true,"at":"2026-09-05T14:00:00+01:00","offset_minutes":60}]}"#)
 		let value = try await makeClient(stub).timezone("America/New_York", at: "2026-09-05T09:00:00", to: "Europe/London")
- #expect(value.to?.at == "2026-09-05T14:00:00+01:00")
+ #expect(value.to?.first?.at == "2026-09-05T14:00:00+01:00")
  #expect(stub.requests[0].url?.absoluteString.hasSuffix("&to=Europe%2FLondon") == true)
 		let previous = StubTransport(body: #"{"timezone":"America/New_York"}"#)
  #expect(try await makeClient(previous).timezone("America/New_York").to == nil)
@@ -51,7 +51,7 @@ private actor CallCount {
 	@Test func weatherHistoryIsOptional() async throws {
 		let stub = StubTransport(body: #"{"latitude":40,"longitude":-74,"current":{},"history":{"date":"2026-09-01","high_f":80,"wind_max_mph":20}}"#)
 		let value = try await makeClient(stub).weather(40, -74, deep: true, date: "2026-09-01")
- #expect(stub.requests[0].url?.absoluteString == "https://api.parseapi.com/weather?lat=40&lon=-74&date=2026-09-01&deep=true")
+ #expect(stub.requests[0].url?.absoluteString == "https://api.parseapi.com/weather?lat=40&lon=-74&date=2026-09-01")
  #expect(value.history?.highF == 80)
  #expect(value.history?.windMaxMph == 20)
 	}

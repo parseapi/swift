@@ -64,7 +64,7 @@ import Testing
 		let items = url.queryItems ?? []
  #expect(url.percentEncodedPath == "/date/03%2F04%2F2026")
  #expect(items.filter { $0.name == "lang" }.map(\.value) == ["fr&deep=false"])
- #expect(items.filter { $0.name == "deep" }.map(\.value) == ["true"])
+ #expect(!items.contains { $0.name == "deep" })
  #expect(items.first { $0.name == "format" }?.value == "dmy")
 	}
 

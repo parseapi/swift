@@ -49,7 +49,7 @@ private actor ResponseRecorder {
   _ = try await explicitTimeout.timeZones()
   for request in await calls.all() {
    precondition(request.value(forHTTPHeaderField: "Parse-Response") == nil)
-   precondition(request.value(forHTTPHeaderField: "X-API-Version") == "2.2.0")
+   precondition(request.value(forHTTPHeaderField: "X-API-Version") == "2.4.0")
   }
   print("Existing initializer/call signatures compile; default requests omit response preference")
   let cleanCalls = ResponseRecorder(), clean = try responseBody("clean", "timezones")
@@ -62,3 +62,27 @@ private actor ResponseRecorder {
   precondition(sent.count == 1 && sent[0].value(forHTTPHeaderField: "Parse-Response") == nil)
   print("Ordinary published initializer decodes the cleaned response without configuration")
  }
+
+@Test func timeDecodesBothWireTimestampNames() throws {
+ let decoder = JSONDecoder()
+ decoder.keyDecodingStrategy = .convertFromSnakeCase
+ for key in ["at", "datetime"] {
+  let clockBody = """
+  {"\(key)":"clock","to":[{"timezone":"UTC","offset":"+00:00","dst":false,"\(key)":"target"}],
+   "next_dst":{"\(key)":"next","dst":true,"offset":"+01:00","abbreviation":"DST"},
+   "season":{"start":{"\(key)":"change","before":{"\(key)":"before"},"after":{"\(key)":"after"}}},
+   "resolution":{"alternatives":[{"\(key)":"alternative"}]}}
+  """
+  let clock = try decoder.decode(Timezone.self, from: Data(clockBody.utf8))
+  #expect(clock.at == "clock")
+  #expect(clock.to?.first?.at == "target")
+  #expect(clock.nextDst?.at == "next")
+  #expect(clock.season?.start?.at == "change")
+  #expect(clock.season?.start?.before?.at == "before")
+  #expect(clock.season?.start?.after?.at == "after")
+  #expect(clock.resolution?.alternatives?.first?.at == "alternative")
+  let catalog = try decoder.decode(TimeZones.self, from: Data("{\"\(key)\":\"instant\",\"zones\":[]}".utf8))
+  #expect(catalog.at == "instant")
+  #expect(catalog.zones?.isEmpty == true)
+ }
+}

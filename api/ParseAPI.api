@@ -16,6 +16,7 @@ Address.county: let county: String?
 Address.countyName: let countyName: String?
 Address.district: var district: String? { get }
 Address.districtName: var districtName: String? { get }
+Address.electoral: let electoral: PointElectoral?
 Address.init(from:): init(from decoder: any Decoder) throws
 Address.latitude: let latitude: Double?
 Address.longitude: let longitude: Double?
@@ -138,7 +139,7 @@ CarrierDeep: conformsTo Swift.SendableMetatype
 CarrierDeep: struct CarrierDeep
 City.area: let area: Double?
 City.capitalOf: let capitalOf: String?
-City.country: let country: String
+City.country: let country: String?
 City.countryName: let countryName: String?
 City.county: let county: String?
 City.countyName: let countyName: String?
@@ -151,9 +152,10 @@ City.id: let id: String?
 City.init(from:): init(from decoder: any Decoder) throws
 City.landArea: let landArea: Double?
 City.latitude: let latitude: Double?
+City.level: let level: String?
 City.longitude: let longitude: Double?
 City.match: let match: CityMatch?
-City.name: let name: String
+City.name: let name: String?
 City.nameLocal: let nameLocal: String?
 City.nameRomanized: let nameRomanized: String?
 City.parent: let parent: CityParent?
@@ -203,10 +205,12 @@ CityCollectionOptions.country: let country: String?
 CityCollectionOptions.cursor: let cursor: String?
 CityCollectionOptions.deep: let deep: Bool
 CityCollectionOptions.excludeCountries: let excludeCountries: [String]?
-CityCollectionOptions.grain: let grain: String?
+CityCollectionOptions.grain: var grain: String? { get }
 CityCollectionOptions.hierarchy: let hierarchy: Bool
 CityCollectionOptions.init(country:state:type:grain:aliases:hierarchy:ambiguity:minPopulation:maxPopulation:bbox:sort:page:cursor:deep:lang:countries:excludeCountries:timezones:minElevation:maxElevation:match:maxDistance:romanized:): init(country: String? = nil, state: String? = nil, type: String? = nil, grain: String? = nil, aliases: Bool = false, hierarchy: Bool = false, ambiguity: String? = nil, minPopulation: Int64? = nil, maxPopulation: Int64? = nil, bbox: String? = nil, sort: String? = nil, page: Bool = false, cursor: String? = nil, deep: Bool = false, lang: String? = nil, countries: [String]? = nil, excludeCountries: [String]? = nil, timezones: [String]? = nil, minElevation: Double? = nil, maxElevation: Double? = nil, match: String? = nil, maxDistance: Int? = nil, romanized: Bool = false)
+CityCollectionOptions.init(country:state:type:level:aliases:hierarchy:ambiguity:minPopulation:maxPopulation:bbox:sort:page:cursor:deep:lang:countries:excludeCountries:timezones:minElevation:maxElevation:match:maxDistance:romanized:): init(country: String? = nil, state: String? = nil, type: String? = nil, level: String, aliases: Bool = false, hierarchy: Bool = false, ambiguity: String? = nil, minPopulation: Int64? = nil, maxPopulation: Int64? = nil, bbox: String? = nil, sort: String? = nil, page: Bool = false, cursor: String? = nil, deep: Bool = false, lang: String? = nil, countries: [String]? = nil, excludeCountries: [String]? = nil, timezones: [String]? = nil, minElevation: Double? = nil, maxElevation: Double? = nil, match: String? = nil, maxDistance: Int? = nil, romanized: Bool = false)
 CityCollectionOptions.lang: let lang: String?
+CityCollectionOptions.level: let level: String?
 CityCollectionOptions.match: let match: String?
 CityCollectionOptions.maxDistance: let maxDistance: Int?
 CityCollectionOptions.maxElevation: let maxElevation: Double?
@@ -243,7 +247,7 @@ CityDistance.distanceMi: let distanceMi: Double?
 CityDistance.from: let from: String
 CityDistance.init(from:): init(from decoder: any Decoder) throws
 CityDistance.method: let method: String
-CityDistance.object: let object: String
+CityDistance.object: let object: String?
 CityDistance.to: let to: String
 CityDistance: conformsTo Swift.Decodable
 CityDistance: conformsTo Swift.Encodable
@@ -254,6 +258,8 @@ CityList.cities: let cities: [City]
 CityList.country: let country: String?
 CityList.grain: let grain: String?
 CityList.init(from:): init(from decoder: any Decoder) throws
+CityList.level: let level: String?
+CityList.next: let next: String?
 CityList.nextCursor: let nextCursor: String?
 CityList.q: let q: String?
 CityList.state: let state: String?
@@ -275,10 +281,11 @@ CityMatch: conformsTo Swift.Encodable
 CityMatch: conformsTo Swift.Sendable
 CityMatch: conformsTo Swift.SendableMetatype
 CityMatch: struct CityMatch
-CityNearby.city: let city: String
-CityNearby.country: let country: String
+CityNearby.city: let city: String?
+CityNearby.country: let country: String?
 CityNearby.init(from:): init(from decoder: any Decoder) throws
 CityNearby.nearby: let nearby: [CityNearest]
+CityNearby.next: let next: String?
 CityNearby.nextCursor: let nextCursor: String?
 CityNearby.radius: let radius: Double
 CityNearby.state: let state: String?
@@ -292,6 +299,7 @@ CityNearbyCoordinates.init(from:): init(from decoder: any Decoder) throws
 CityNearbyCoordinates.latitude: let latitude: Double
 CityNearbyCoordinates.longitude: let longitude: Double
 CityNearbyCoordinates.nearby: let nearby: [CityNearest]
+CityNearbyCoordinates.next: let next: String?
 CityNearbyCoordinates.nextCursor: let nextCursor: String?
 CityNearbyCoordinates.radius: let radius: Double
 CityNearbyCoordinates.unit: let unit: String
@@ -302,7 +310,7 @@ CityNearbyCoordinates: conformsTo Swift.SendableMetatype
 CityNearbyCoordinates: struct CityNearbyCoordinates
 CityNearest.area: let area: Double?
 CityNearest.capitalOf: let capitalOf: String?
-CityNearest.country: let country: String
+CityNearest.country: let country: String?
 CityNearest.countryName: let countryName: String?
 CityNearest.county: let county: String?
 CityNearest.countyName: let countyName: String?
@@ -317,8 +325,9 @@ CityNearest.id: let id: String?
 CityNearest.init(from:): init(from decoder: any Decoder) throws
 CityNearest.landArea: let landArea: Double?
 CityNearest.latitude: let latitude: Double?
+CityNearest.level: let level: String?
 CityNearest.longitude: let longitude: Double?
-CityNearest.name: let name: String
+CityNearest.name: let name: String?
 CityNearest.nameLocal: let nameLocal: String?
 CityNearest.nameRomanized: let nameRomanized: String?
 CityNearest.parent: let parent: CityParent?
@@ -341,11 +350,13 @@ CityOptions.aliases: let aliases: Bool
 CityOptions.ambiguity: let ambiguity: String?
 CityOptions.country: let country: String?
 CityOptions.deep: let deep: Bool
-CityOptions.grain: let grain: String?
+CityOptions.grain: var grain: String? { get }
 CityOptions.hierarchy: let hierarchy: Bool
 CityOptions.init(country:state:type:grain:aliases:hierarchy:ambiguity:deep:lang:): init(country: String? = nil, state: String? = nil, type: String? = nil, grain: String? = nil, aliases: Bool = false, hierarchy: Bool = false, ambiguity: String? = nil, deep: Bool = false, lang: String? = nil)
 CityOptions.init(country:state:type:grain:aliases:hierarchy:ambiguity:deep:lang:romanized:): init(country: String? = nil, state: String? = nil, type: String? = nil, grain: String? = nil, aliases: Bool = false, hierarchy: Bool = false, ambiguity: String? = nil, deep: Bool = false, lang: String? = nil, romanized: Bool)
+CityOptions.init(country:state:type:level:aliases:hierarchy:ambiguity:deep:lang:romanized:): init(country: String? = nil, state: String? = nil, type: String? = nil, level: String, aliases: Bool = false, hierarchy: Bool = false, ambiguity: String? = nil, deep: Bool = false, lang: String? = nil, romanized: Bool = false)
 CityOptions.lang: let lang: String?
+CityOptions.level: let level: String?
 CityOptions.romanized: let romanized: Bool
 CityOptions.state: let state: String?
 CityOptions.type: let type: String?
@@ -356,6 +367,7 @@ CityParent.country: let country: String
 CityParent.grain: let grain: String?
 CityParent.id: let id: String
 CityParent.init(from:): init(from decoder: any Decoder) throws
+CityParent.level: let level: String?
 CityParent.name: let name: String?
 CityParent.nameLocal: let nameLocal: String?
 CityParent.state: let state: String?
@@ -365,13 +377,15 @@ CityParent: conformsTo Swift.Encodable
 CityParent: conformsTo Swift.Sendable
 CityParent: conformsTo Swift.SendableMetatype
 CityParent: struct CityParent
+CityRelations.cities: let cities: [City]
 CityRelations.cityId: let cityId: String
 CityRelations.coverage: let coverage: String
-CityRelations.data: let data: [CityResource]
+CityRelations.data: let data: [CityResource]?
 CityRelations.hasMore: let hasMore: Bool?
 CityRelations.init(from:): init(from decoder: any Decoder) throws
+CityRelations.next: let next: String?
 CityRelations.nextCursor: let nextCursor: String?
-CityRelations.object: let object: String
+CityRelations.object: let object: String?
 CityRelations.parentId: let parentId: String?
 CityRelations.relationship: let relationship: String
 CityRelations.url: let url: String?
@@ -407,12 +421,13 @@ CityResource.id: let id: String
 CityResource.init(from:): init(from decoder: any Decoder) throws
 CityResource.landArea: let landArea: Double?
 CityResource.latitude: let latitude: Double?
+CityResource.level: let level: String?
 CityResource.longitude: let longitude: Double?
 CityResource.match: let match: CityMatch?
 CityResource.name: let name: String?
 CityResource.nameLocal: let nameLocal: String?
 CityResource.nameRomanized: let nameRomanized: String?
-CityResource.object: let object: String
+CityResource.object: let object: String?
 CityResource.parent: let parent: CityParent?
 CityResource.population: let population: Int?
 CityResource.populationBasis: let populationBasis: String?
@@ -434,6 +449,9 @@ CitySearch.cities: let cities: [City]
 CitySearch.country: let country: String?
 CitySearch.grain: let grain: String?
 CitySearch.init(from:): init(from decoder: any Decoder) throws
+CitySearch.level: let level: String?
+CitySearch.match: let match: String?
+CitySearch.next: let next: String?
 CitySearch.nextCursor: let nextCursor: String?
 CitySearch.q: let q: String
 CitySearch.state: let state: String?
@@ -479,7 +497,7 @@ CompanyCandidate.domains: let domains: [CompanyProfileDomain]?
 CompanyCandidate.emailAddresses: let emailAddresses: [CompanyEmailAddress]?
 CompanyCandidate.emails: let emails: [CompanyProfileEmail]?
 CompanyCandidate.employees: let employees: CompanyProfileEmployees?
-CompanyCandidate.founded: let founded: CompanyProfileFounding?
+CompanyCandidate.founded: let founded: Int?
 CompanyCandidate.id: let id: String
 CompanyCandidate.identifiers: let identifiers: [CompanyProfileIdentifier]?
 CompanyCandidate.incorporated: let incorporated: String?
@@ -569,7 +587,7 @@ CompanyProfile.domains: let domains: [CompanyProfileDomain]?
 CompanyProfile.emailAddresses: let emailAddresses: [CompanyEmailAddress]?
 CompanyProfile.emails: let emails: [CompanyProfileEmail]?
 CompanyProfile.employees: let employees: CompanyProfileEmployees?
-CompanyProfile.founded: let founded: CompanyProfileFounding?
+CompanyProfile.founded: let founded: Int?
 CompanyProfile.id: let id: String
 CompanyProfile.identifiers: let identifiers: [CompanyProfileIdentifier]?
 CompanyProfile.incorporated: let incorporated: String?
@@ -614,7 +632,7 @@ CompanyProfileDeep.domains: let domains: [CompanyProfileDomain]?
 CompanyProfileDeep.emailAddresses: let emailAddresses: [CompanyEmailAddress]?
 CompanyProfileDeep.emails: let emails: [CompanyProfileEmail]?
 CompanyProfileDeep.employees: let employees: CompanyProfileEmployees?
-CompanyProfileDeep.founded: let founded: CompanyProfileFounding?
+CompanyProfileDeep.founded: let founded: Int?
 CompanyProfileDeep.identifiers: let identifiers: [CompanyProfileIdentifier]?
 CompanyProfileDeep.incorporated: let incorporated: String?
 CompanyProfileDeep.industries: let industries: [CompanyProfileIndustry]?
@@ -645,7 +663,7 @@ CompanyProfileEmail: conformsTo Swift.Encodable
 CompanyProfileEmail: conformsTo Swift.Sendable
 CompanyProfileEmail: conformsTo Swift.SendableMetatype
 CompanyProfileEmail: struct CompanyProfileEmail
-CompanyProfileEmployees.approximate: let approximate: Bool
+CompanyProfileEmployees.approximate: let approximate: Bool?
 CompanyProfileEmployees.asOf: let asOf: String
 CompanyProfileEmployees.basis: let basis: String?
 CompanyProfileEmployees.count: let count: Int
@@ -780,13 +798,13 @@ CompanySocialProfile: conformsTo Swift.SendableMetatype
 CompanySocialProfile: struct CompanySocialProfile
 Continent.area: let area: Double?
 Continent.continent: let continent: String
-Continent.emoji: let emoji: String
+Continent.emoji: let emoji: String?
 Continent.init(from:): init(from decoder: any Decoder) throws
-Continent.name: let name: String
+Continent.name: let name: String?
 Continent.population: let population: Int?
 Continent.populationPeriod: let populationPeriod: String?
-Continent.region: let region: String
-Continent.subregion: let subregion: String
+Continent.region: let region: String?
+Continent.subregion: let subregion: String?
 Continent: conformsTo Swift.Decodable
 Continent: conformsTo Swift.Encodable
 Continent: conformsTo Swift.Sendable
@@ -801,11 +819,11 @@ ContinentCountries: conformsTo Swift.Sendable
 ContinentCountries: conformsTo Swift.SendableMetatype
 ContinentCountries: struct ContinentCountries
 ContinentCountryItem.callingCode: let callingCode: String?
-ContinentCountryItem.country: let country: String
+ContinentCountryItem.country: let country: String?
 ContinentCountryItem.emoji: var emoji: String? { get }
 ContinentCountryItem.flag: let flag: String?
 ContinentCountryItem.init(from:): init(from decoder: any Decoder) throws
-ContinentCountryItem.name: let name: String
+ContinentCountryItem.name: let name: String?
 ContinentCountryItem: conformsTo Swift.Decodable
 ContinentCountryItem: conformsTo Swift.Encodable
 ContinentCountryItem: conformsTo Swift.Sendable
@@ -845,9 +863,9 @@ Country.internetUsersPercent: let internetUsersPercent: Double?
 Country.ioc: let ioc: String?
 Country.iso3: let iso3: String?
 Country.landArea: let landArea: Double?
-Country.languages: let languages: [String]
+Country.languages: let languages: [String]?
 Country.lowestPoint: let lowestPoint: CountryElevationPoint?
-Country.name: let name: String
+Country.name: let name: String?
 Country.nameFull: let nameFull: String?
 Country.nameLocal: let nameLocal: String?
 Country.numeric: let numeric: Int?
@@ -959,8 +977,8 @@ CountryEmergency: conformsTo Swift.Sendable
 CountryEmergency: conformsTo Swift.SendableMetatype
 CountryEmergency: struct CountryEmergency
 CountryStateItem.init(from:): init(from decoder: any Decoder) throws
-CountryStateItem.name: let name: String
-CountryStateItem.state: let state: String
+CountryStateItem.name: let name: String?
+CountryStateItem.state: let state: String?
 CountryStateItem.type: let type: String?
 CountryStateItem: conformsTo Swift.Decodable
 CountryStateItem: conformsTo Swift.Encodable
@@ -985,23 +1003,23 @@ CountryTax: conformsTo Swift.Sendable
 CountryTax: conformsTo Swift.SendableMetatype
 CountryTax: struct CountryTax
 County.area: let area: Double?
-County.country: let country: String
+County.country: let country: String?
 County.countryName: let countryName: String?
-County.county: let county: String
-County.district: var district: String { get }
+County.county: let county: String?
+County.district: var district: String? { get }
 County.init(from:): init(from decoder: any Decoder) throws
 County.isoCode: let isoCode: String?
 County.landArea: let landArea: Double?
 County.latitude: let latitude: Double?
 County.longitude: let longitude: Double?
-County.name: let name: String
+County.name: let name: String?
 County.population: let population: Int?
 County.populationPeriod: let populationPeriod: String?
 County.propertyTax: let propertyTax: PropertyTax?
 County.seat: let seat: String?
 County.state: let state: String?
 County.stateName: let stateName: String?
-County.timezones: let timezones: [String]
+County.timezones: let timezones: [String]?
 County.type: let type: String?
 County.waterArea: let waterArea: Double?
 County: conformsTo Swift.Decodable
@@ -1023,11 +1041,11 @@ CountyDeep: conformsTo Swift.Sendable
 CountyDeep: conformsTo Swift.SendableMetatype
 CountyDeep: struct CountyDeep
 Currency.countries: let countries: [String]?
-Currency.currency: let currency: String
+Currency.currency: let currency: String?
 Currency.digits: let digits: Int?
 Currency.init(from:): init(from decoder: any Decoder) throws
 Currency.isoNumeric: let isoNumeric: Int?
-Currency.name: let name: String
+Currency.name: let name: String?
 Currency.namePlural: let namePlural: String?
 Currency.symbol: let symbol: String?
 Currency.symbolNative: let symbolNative: String?
@@ -1045,7 +1063,7 @@ CurrencyDeep: struct CurrencyDeep
 CurrencyRate.amount: let amount: Double?
 CurrencyRate.base: let base: String
 CurrencyRate.converted: let converted: Double?
-CurrencyRate.date: let date: String
+CurrencyRate.date: let date: String?
 CurrencyRate.init(from:): init(from decoder: any Decoder) throws
 CurrencyRate.quote: let quote: String
 CurrencyRate.rate: let rate: Double
@@ -1119,6 +1137,7 @@ DistrictDeep: typealias DistrictDeep = CountyDeep
 Domain.available: let available: Bool?
 Domain.domain: let domain: String
 Domain.init(from:): init(from decoder: any Decoder) throws
+Domain.registered: let registered: Bool?
 Domain.registration: let registration: DomainRegistration?
 Domain: conformsTo Swift.Decodable
 Domain: conformsTo Swift.Encodable
@@ -1147,6 +1166,7 @@ DomainRegistration: struct DomainRegistration
 DomainResult.available: let available: Bool?
 DomainResult.domain: let domain: String
 DomainResult.init(from:): init(from decoder: any Decoder) throws
+DomainResult.registered: let registered: Bool?
 DomainResult.registration: let registration: DomainRegistration?
 DomainResult: conformsTo Swift.Decodable
 DomainResult: conformsTo Swift.Encodable
@@ -1209,7 +1229,7 @@ Emoji.emoji: let emoji: String
 Emoji.hex: let hex: String?
 Emoji.init(from:): init(from decoder: any Decoder) throws
 Emoji.keywords: let keywords: [String]?
-Emoji.name: let name: String
+Emoji.name: let name: String?
 Emoji.shortcodes: let shortcodes: [String]
 Emoji.skins: let skins: [EmojiSkin]?
 Emoji.status: let status: String?
@@ -1258,6 +1278,7 @@ EmojiArtworkSource: conformsTo Swift.SendableMetatype
 EmojiArtworkSource: struct EmojiArtworkSource
 EmojiBrowse.emojis: let emojis: [Emoji]
 EmojiBrowse.init(from:): init(from decoder: any Decoder) throws
+EmojiBrowse.next: let next: String?
 EmojiBrowse.nextOffset: let nextOffset: Int?
 EmojiBrowse.total: let total: Int
 EmojiBrowse: conformsTo Swift.Decodable
@@ -1365,10 +1386,10 @@ EmojiDeep: conformsTo Swift.Encodable
 EmojiDeep: conformsTo Swift.Sendable
 EmojiDeep: conformsTo Swift.SendableMetatype
 EmojiDeep: struct EmojiDeep
-EmojiFlagLicense.description: let description: String
+EmojiFlagLicense.description: let description: String?
 EmojiFlagLicense.init(from:): init(from decoder: any Decoder) throws
-EmojiFlagLicense.license: let license: String
-EmojiFlagLicense.licenseUrl: let licenseUrl: String
+EmojiFlagLicense.license: let license: String?
+EmojiFlagLicense.licenseUrl: let licenseUrl: String?
 EmojiFlagLicense: conformsTo Swift.Decodable
 EmojiFlagLicense: conformsTo Swift.Encodable
 EmojiFlagLicense: conformsTo Swift.Sendable
@@ -1422,7 +1443,7 @@ EmojiParseItem.emoji: let emoji: String
 EmojiParseItem.hex: let hex: String?
 EmojiParseItem.init(from:): init(from decoder: any Decoder) throws
 EmojiParseItem.keywords: let keywords: [String]?
-EmojiParseItem.name: let name: String
+EmojiParseItem.name: let name: String?
 EmojiParseItem.positions: let positions: [EmojiPosition]
 EmojiParseItem.shortcodes: let shortcodes: [String]
 EmojiParseItem.skins: let skins: [EmojiSkin]?
@@ -1445,8 +1466,9 @@ EmojiPosition: conformsTo Swift.SendableMetatype
 EmojiPosition: struct EmojiPosition
 EmojiSearch.emojis: let emojis: [Emoji]
 EmojiSearch.init(from:): init(from decoder: any Decoder) throws
+EmojiSearch.next: let next: String?
 EmojiSearch.nextOffset: let nextOffset: Int?
-EmojiSearch.q: let q: String
+EmojiSearch.q: let q: String?
 EmojiSearch.total: let total: Int?
 EmojiSearch: conformsTo Swift.Decodable
 EmojiSearch: conformsTo Swift.Encodable
@@ -1508,13 +1530,16 @@ EmojiUnresolved: conformsTo Swift.Sendable
 EmojiUnresolved: conformsTo Swift.SendableMetatype
 EmojiUnresolved: struct EmojiUnresolved
 EmojiVariant.emoji: let emoji: String
+EmojiVariant.hex: let hex: String?
 EmojiVariant.init(from:): init(from decoder: any Decoder) throws
 EmojiVariant.tones: let tones: [String]
+EmojiVariant.unicode: let unicode: String?
 EmojiVariant: conformsTo Swift.Decodable
 EmojiVariant: conformsTo Swift.Encodable
 EmojiVariant: conformsTo Swift.Sendable
 EmojiVariant: conformsTo Swift.SendableMetatype
 EmojiVariant: struct EmojiVariant
+HLR.assigned: let assigned: Bool?
 HLR.connected: let connected: Bool?
 HLR.country: let country: String?
 HLR.init(from:): init(from decoder: any Decoder) throws
@@ -1526,6 +1551,7 @@ HLR.national: let national: String?
 HLR.network: let network: String?
 HLR.originalNetwork: let originalNetwork: String?
 HLR.phone: let phone: String?
+HLR.reachable: let reachable: Bool?
 HLR.roaming: let roaming: Bool?
 HLR.roamingCountry: let roamingCountry: String?
 HLR.roamingNetwork: let roamingNetwork: String?
@@ -1564,9 +1590,11 @@ Holiday: conformsTo Swift.Encodable
 Holiday: conformsTo Swift.Sendable
 Holiday: conformsTo Swift.SendableMetatype
 Holiday: struct Holiday
+HolidayDate.completeness: let completeness: String?
 HolidayDate.country: let country: String
 HolidayDate.date: let date: String
 HolidayDate.holiday: let holiday: Holiday?
+HolidayDate.holidays: let holidays: [Holiday]
 HolidayDate.init(from:): init(from decoder: any Decoder) throws
 HolidayDate: conformsTo Swift.Decodable
 HolidayDate: conformsTo Swift.Encodable
@@ -1576,13 +1604,14 @@ HolidayDate: struct HolidayDate
 HolidayYear.country: let country: String
 HolidayYear.holidays: let holidays: [Holiday]
 HolidayYear.init(from:): init(from decoder: any Decoder) throws
+HolidayYear.month: let month: Int?
 HolidayYear.year: let year: Int
 HolidayYear: conformsTo Swift.Decodable
 HolidayYear: conformsTo Swift.Encodable
 HolidayYear: conformsTo Swift.Sendable
 HolidayYear: conformsTo Swift.SendableMetatype
 HolidayYear: struct HolidayYear
-IP.asn: let asn: String?
+IP.asn: let asn: UInt32?
 IP.asnName: let asnName: String?
 IP.asnType: let asnType: String?
 IP.censusDivision: let censusDivision: String?
@@ -1656,7 +1685,7 @@ Language.direction: let direction: String
 Language.init(from:): init(from decoder: any Decoder) throws
 Language.iso3: let iso3: String?
 Language.language: let language: String
-Language.name: let name: String
+Language.name: let name: String?
 Language.nameLocal: let nameLocal: String?
 Language.script: let script: String?
 Language: conformsTo Swift.Decodable
@@ -1673,6 +1702,21 @@ LanguageDeep: conformsTo Swift.Encodable
 LanguageDeep: conformsTo Swift.Sendable
 LanguageDeep: conformsTo Swift.SendableMetatype
 LanguageDeep: struct LanguageDeep
+LookupMatch.country: let country: String?
+LookupMatch.countryName: let countryName: String?
+LookupMatch.county: let county: String?
+LookupMatch.emoji: let emoji: String?
+LookupMatch.id: let id: String?
+LookupMatch.init(from:): init(from decoder: any Decoder) throws
+LookupMatch.name: let name: String?
+LookupMatch.nameLocal: let nameLocal: String?
+LookupMatch.state: let state: String?
+LookupMatch.stateName: let stateName: String?
+LookupMatch.type: let type: String?
+LookupMatch: conformsTo Swift.Decodable
+LookupMatch: conformsTo Swift.Sendable
+LookupMatch: conformsTo Swift.SendableMetatype
+LookupMatch: struct LookupMatch
 MX.domain: let domain: String
 MX.init(from:): init(from decoder: any Decoder) throws
 MX.mx: let mx: [MXRecord]
@@ -1748,9 +1792,10 @@ NAICSMatch: conformsTo Swift.Sendable
 NAICSMatch: conformsTo Swift.SendableMetatype
 NAICSMatch: struct NAICSMatch
 NAICSSearch.country: let country: String
+NAICSSearch.industries: let industries: [NAICSSearchItem]?
 NAICSSearch.init(from:): init(from decoder: any Decoder) throws
 NAICSSearch.q: let q: String
-NAICSSearch.results: let results: [NAICSSearchItem]
+NAICSSearch.results: let results: [NAICSSearchItem]?
 NAICSSearch.year: let year: Int
 NAICSSearch: conformsTo Swift.Decodable
 NAICSSearch: conformsTo Swift.Encodable
@@ -1811,6 +1856,8 @@ ParseAPI.carrier(_:country:deep:): func carrier(_ number: String, country: Strin
 ParseAPI.city(_:country:state:deep:): func city(_ name: String, country: String? = nil, state: String? = nil, deep: Bool = false) async throws -> City
 ParseAPI.city(_:country:state:deep:lang:): func city(_ name: String, country: String? = nil, state: String? = nil, deep: Bool = false, lang: String?) async throws -> City
 ParseAPI.city(_:options:): func city(_ name: String, options: CityOptions) async throws -> City
+ParseAPI.city(id:deep:lang:): func city(id: String, deep: Bool = false, lang: String? = nil) async throws -> City
+ParseAPI.city(id:options:): func city(id: String, options: CityOptions) async throws -> City
 ParseAPI.cityAncestors(_:options:): func cityAncestors(_ id: String, options: CityAncestorsOptions = CityAncestorsOptions()) async throws -> CityRelations
 ParseAPI.cityChildren(_:options:): func cityChildren(_ id: String, options: CityRelationsOptions = CityRelationsOptions()) async throws -> CityRelations
 ParseAPI.cityDistance(_:_:): func cityDistance(_ from: String, _ to: String) async throws -> CityDistance
@@ -1822,10 +1869,14 @@ ParseAPI.cityNearby(_:radius:unit:country:state:limit:deep:): func cityNearby(_ 
 ParseAPI.cityNearby(_:radius:unit:country:state:limit:deep:lang:): func cityNearby(_ name: String, radius: Double? = nil, unit: String? = nil, country: String? = nil, state: String? = nil, limit: Int? = nil, deep: Bool = false, lang: String?) async throws -> CityNearby
 ParseAPI.cityNearby(_:radius:unit:limit:options:): func cityNearby(_ name: String, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, options: CityCollectionOptions) async throws -> CityNearby
 ParseAPI.cityNearby(_:radius:unit:limit:options:): func cityNearby(_ name: String, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, options: CityOptions) async throws -> CityNearby
+ParseAPI.cityNearby(id:radius:unit:limit:cursor:page:lang:): func cityNearby(id: String, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, cursor: String? = nil, page: Bool = false, lang: String? = nil) async throws -> CityNearby
 ParseAPI.cityNearbyCoordinates(_:_:radius:unit:limit:options:): func cityNearbyCoordinates(_ lat: Double, _ lon: Double, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, options: CityCollectionOptions = CityCollectionOptions()) async throws -> CityNearbyCoordinates
+ParseAPI.cityNearbyCoordinates(latitude:longitude:radius:unit:limit:options:): func cityNearbyCoordinates(latitude: Double, longitude: Double, radius: Double? = nil, unit: String? = nil, limit: Int? = nil, options: CityCollectionOptions = CityCollectionOptions()) async throws -> CityNearbyCoordinates
 ParseAPI.cityNearest(_:_:deep:): func cityNearest(_ lat: Double, _ lon: Double, deep: Bool = false) async throws -> CityNearest
 ParseAPI.cityNearest(_:_:deep:lang:): func cityNearest(_ lat: Double, _ lon: Double, deep: Bool = false, lang: String?) async throws -> CityNearest
 ParseAPI.cityNearest(_:_:options:): func cityNearest(_ lat: Double, _ lon: Double, options: CityOptions) async throws -> CityNearest
+ParseAPI.cityNearest(latitude:longitude:deep:lang:): func cityNearest(latitude: Double, longitude: Double, deep: Bool = false, lang: String? = nil) async throws -> CityNearest
+ParseAPI.cityNearest(latitude:longitude:options:): func cityNearest(latitude: Double, longitude: Double, options: CityOptions) async throws -> CityNearest
 ParseAPI.citySearch(_:country:state:limit:deep:): func citySearch(_ query: String, country: String? = nil, state: String? = nil, limit: Int? = nil, deep: Bool = false) async throws -> CitySearch
 ParseAPI.citySearch(_:country:state:limit:deep:lang:): func citySearch(_ query: String, country: String? = nil, state: String? = nil, limit: Int? = nil, deep: Bool = false, lang: String?) async throws -> CitySearch
 ParseAPI.citySearch(_:limit:options:): func citySearch(_ query: String, limit: Int? = nil, options: CityCollectionOptions) async throws -> CitySearch
@@ -1833,6 +1884,7 @@ ParseAPI.citySearch(_:limit:options:): func citySearch(_ query: String, limit: I
 ParseAPI.citySiblings(_:options:): func citySiblings(_ id: String, options: CityRelationsOptions = CityRelationsOptions()) async throws -> CityRelations
 ParseAPI.company(_:country:deep:): func company(_ number: String, country: String? = nil, deep: Bool = false) async throws -> Company
 ParseAPI.company(_:country:deep:lang:): func company(_ number: String, country: String? = nil, deep: Bool = false, lang: String?) async throws -> Company
+ParseAPI.company(id:deep:): func company(id: String, deep: Bool = false) async throws -> CompanyProfile
 ParseAPI.companyId(_:deep:): func companyId(_ id: String, deep: Bool = false) async throws -> CompanyProfile
 ParseAPI.companySearch(query:domain:ticker:identifier:country:exchange:authority:limit:cursor:deep:): func companySearch(query: String? = nil, domain: String? = nil, ticker: String? = nil, identifier: String? = nil, country: String? = nil, exchange: String? = nil, authority: String? = nil, limit: Int? = nil, cursor: String? = nil, deep: Bool = false) async throws -> CompanySearch
 ParseAPI.companySearch(query:domain:ticker:identifier:country:exchange:authority:limit:cursor:deep:industry:industryType:): func companySearch(query: String? = nil, domain: String? = nil, ticker: String? = nil, identifier: String? = nil, country: String? = nil, exchange: String? = nil, authority: String? = nil, limit: Int? = nil, cursor: String? = nil, deep: Bool = false, industry: String?, industryType: String? = nil) async throws -> CompanySearch
@@ -1849,6 +1901,7 @@ ParseAPI.county(_:country:state:deep:lang:): func county(_ code: String, country
 ParseAPI.currency(_:deep:): func currency(_ code: String, deep: Bool = false) async throws -> Currency
 ParseAPI.currency(_:deep:lang:): func currency(_ code: String, deep: Bool = false, lang: String?) async throws -> Currency
 ParseAPI.currencyRate(_:_:date:amount:): func currencyRate(_ base: String, _ quote: String, date: String? = nil, amount: Double? = nil) async throws -> CurrencyRate
+ParseAPI.currencyRate(from:to:date:amount:): func currencyRate(from base: String, to quote: String, date: String? = nil, amount: Double? = nil) async throws -> CurrencyRate
 ParseAPI.date(_:format:to:deep:): func date(_ date: String, format: String? = nil, to: String? = nil, deep: Bool = false) async throws -> DateInfo
 ParseAPI.date(_:format:to:deep:lang:): func date(_ date: String, format: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> DateInfo
 ParseAPI.dateToday(to:deep:): func dateToday(to: String? = nil, deep: Bool = false) async throws -> DateInfo
@@ -1859,6 +1912,7 @@ ParseAPI.dns(_:type:): func dns(_ domain: String, type: String? = nil) async thr
 ParseAPI.domain(_:deep:): func domain(_ domain: String, deep: Bool = false) async throws -> Domain
 ParseAPI.domainResult(_:deep:): func domainResult(_ domain: String, deep: Bool = false) async throws -> DomainResult
 ParseAPI.elevation(_:_:): func elevation(_ lat: Double, _ lon: Double) async throws -> Elevation
+ParseAPI.elevation(latitude:longitude:): func elevation(latitude: Double, longitude: Double) async throws -> Elevation
 ParseAPI.email(_:deep:): func email(_ email: String, deep: Bool = false) async throws -> Email
 ParseAPI.emailVerify(_:): func emailVerify(_ email: String) async throws -> Email
 ParseAPI.emoji(_:deep:): func emoji(_ emoji: String, deep: Bool = false) async throws -> Emoji
@@ -1867,7 +1921,7 @@ ParseAPI.emoji(_:deep:lang:shortcodeSource:): func emoji(_ emoji: String, deep: 
 ParseAPI.emojiBrowse(_:): func emojiBrowse(_ options: EmojiBrowseOptions = .init()) async throws -> EmojiBrowse
 ParseAPI.emojiCatalog(_:): func emojiCatalog(_ options: EmojiCatalogOptions = .init()) async throws -> EmojiCatalog
 ParseAPI.emojiCategories(): func emojiCategories() async throws -> EmojiCategories
-ParseAPI.emojiConvert(_:direction:shortcodeSource:): func emojiConvert(_ text: String, direction: String, shortcodeSource: String) async throws -> EmojiConversion
+ParseAPI.emojiConvert(_:direction:shortcodeSource:): func emojiConvert(_ text: String, direction: String, shortcodeSource: String = "cldr") async throws -> EmojiConversion
 ParseAPI.emojiParse(_:deep:lang:): func emojiParse(_ text: String, deep: Bool = false, lang: String? = nil) async throws -> EmojiParse
 ParseAPI.emojiSearch(_:limit:deep:): func emojiSearch(_ query: String, limit: Int? = nil, deep: Bool = false) async throws -> EmojiSearch
 ParseAPI.emojiSearch(_:limit:deep:lang:): func emojiSearch(_ query: String, limit: Int? = nil, deep: Bool = false, lang: String?) async throws -> EmojiSearch
@@ -1895,6 +1949,7 @@ ParseAPI.name(_:deep:): func name(_ name: String, deep: Bool) async throws -> Na
 ParseAPI.phone(_:country:deep:): func phone(_ number: String, country: String? = nil, deep: Bool = false) async throws -> Phone
 ParseAPI.point(_:_:deep:): func point(_ lat: Double, _ lon: Double, deep: Bool = false) async throws -> Point
 ParseAPI.point(_:_:deep:lang:): func point(_ lat: Double, _ lon: Double, deep: Bool = false, lang: String?) async throws -> Point
+ParseAPI.point(latitude:longitude:deep:lang:): func point(latitude: Double, longitude: Double, deep: Bool = false, lang: String? = nil) async throws -> Point
 ParseAPI.postal(_:country:deep:): func postal(_ code: String, country: String? = nil, deep: Bool = false) async throws -> Postal
 ParseAPI.postal(_:country:deep:lang:): func postal(_ code: String, country: String? = nil, deep: Bool = false, lang: String?) async throws -> Postal
 ParseAPI.postalDistance(_:_:country:deep:): func postalDistance(_ from: String, _ to: String, country: String? = nil, deep: Bool = false) async throws -> PostalDistance
@@ -1912,26 +1967,38 @@ ParseAPI.time(_:at:deep:lang:disambiguation:targets:): func time(_ timezone: Str
 ParseAPI.time(_:at:to:deep:): func time(_ timezone: String? = nil, at: String? = nil, to: String? = nil, deep: Bool = false) async throws -> Time
 ParseAPI.time(_:at:to:deep:lang:): func time(_ timezone: String? = nil, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> Time
 ParseAPI.time(_:at:to:deep:lang:disambiguation:): func time(_ timezone: String? = nil, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String) async throws -> Time
+ParseAPI.time(_:datetime:to:lang:disambiguation:): func time(_ timezone: String? = nil, datetime: String, to: String? = nil, lang: String? = nil, disambiguation: String? = nil) async throws -> Time
 ParseAPI.time(source:at:to:targets:deep:lang:disambiguation:): func time(source: TimeSource, at: String? = nil, to: String? = nil, targets: [String]? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String? = nil) async throws -> Time
+ParseAPI.time(source:datetime:to:lang:disambiguation:): func time(source: TimeSource, datetime: String, to: String? = nil, lang: String? = nil, disambiguation: String? = nil) async throws -> Time
 ParseAPI.timeAt(_:_:at:deep:lang:disambiguation:targets:): func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String? = nil, targets: [String]) async throws -> Time
 ParseAPI.timeAt(_:_:at:to:deep:): func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, to: String? = nil, deep: Bool = false) async throws -> Time
 ParseAPI.timeAt(_:_:at:to:deep:lang:): func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> Time
 ParseAPI.timeAt(_:_:at:to:deep:lang:disambiguation:): func timeAt(_ lat: Double, _ lon: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String) async throws -> Time
+ParseAPI.timeAt(latitude:longitude:at:deep:lang:disambiguation:targets:): func timeAt(latitude: Double, longitude: Double, at: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String? = nil, targets: [String]) async throws -> Time
+ParseAPI.timeAt(latitude:longitude:at:to:deep:lang:): func timeAt(latitude: Double, longitude: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil) async throws -> Time
+ParseAPI.timeAt(latitude:longitude:at:to:deep:lang:disambiguation:): func timeAt(latitude: Double, longitude: Double, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String? = nil, disambiguation: String) async throws -> Time
+ParseAPI.timeAt(latitude:longitude:datetime:to:lang:disambiguation:): func timeAt(latitude: Double, longitude: Double, datetime: String, to: String? = nil, lang: String? = nil, disambiguation: String? = nil) async throws -> Time
 ParseAPI.timeZones(_:): func timeZones(_ query: String? = nil) async throws -> TimeZones
 ParseAPI.timeZones(_:options:): func timeZones(_ query: String? = nil, options: TimeZonesOptions) async throws -> TimeZones
 ParseAPI.timezone(_:at:to:deep:): func timezone(_ id: String, at: String? = nil, to: String? = nil, deep: Bool = false) async throws -> Timezone
 ParseAPI.timezone(_:at:to:deep:lang:): func timezone(_ id: String, at: String? = nil, to: String? = nil, deep: Bool = false, lang: String?) async throws -> Timezone
+ParseAPI.timezone(_:datetime:to:lang:): func timezone(_ id: String, datetime: String, to: String? = nil, lang: String? = nil) async throws -> Timezone
 ParseAPI.timezoneAt(_:_:at:deep:): func timezoneAt(_ lat: Double, _ lon: Double, at: String? = nil, deep: Bool = false) async throws -> Timezone
 ParseAPI.timezoneAt(_:_:at:deep:lang:): func timezoneAt(_ lat: Double, _ lon: Double, at: String? = nil, deep: Bool = false, lang: String?) async throws -> Timezone
+ParseAPI.timezoneAt(latitude:longitude:at:deep:lang:): func timezoneAt(latitude: Double, longitude: Double, at: String? = nil, deep: Bool = false, lang: String? = nil) async throws -> Timezone
+ParseAPI.timezoneAt(latitude:longitude:datetime:lang:): func timezoneAt(latitude: Double, longitude: Double, datetime: String, lang: String? = nil) async throws -> Timezone
 ParseAPI.useragent(_:deep:): func useragent(_ ua: String, deep: Bool = false) async throws -> Useragent
 ParseAPI.weather(_:_:deep:date:): func weather(_ lat: Double, _ lon: Double, deep: Bool = false, date: String? = nil) async throws -> Weather
+ParseAPI.weather(latitude:longitude:deep:date:): func weather(latitude: Double, longitude: Double, deep: Bool = false, date: String? = nil) async throws -> Weather
 ParseAPI: conformsTo Swift.Sendable
 ParseAPI: conformsTo Swift.SendableMetatype
 ParseAPI: final class ParseAPI
 ParseAPIError.candidates: var candidates: [CityAmbiguityCandidate]? { get }
 ParseAPIError.code: let code: String
+ParseAPIError.countries: var countries: [String]? { get }
 ParseAPIError.docs: let docs: String?
 ParseAPIError.errorDescription: var errorDescription: String? { get }
+ParseAPIError.matches: var matches: [LookupMatch]? { get }
 ParseAPIError.message: let message: String
 ParseAPIError.requestId: let requestId: String?
 ParseAPIError.retryAfter: let retryAfter: String?
@@ -2222,7 +2289,7 @@ StackTechnology: struct StackTechnology
 State.area: let area: Double?
 State.areaCodes: let areaCodes: [String]?
 State.capital: let capital: StateCapital?
-State.country: let country: String
+State.country: let country: String?
 State.countryName: let countryName: String?
 State.fips: let fips: String?
 State.init(from:): init(from decoder: any Decoder) throws
@@ -2231,13 +2298,13 @@ State.iso: var iso: String? { get }
 State.isoCode: let isoCode: String?
 State.latitude: let latitude: Double?
 State.longitude: let longitude: Double?
-State.name: let name: String
+State.name: let name: String?
 State.nameLocal: let nameLocal: String?
 State.population: let population: Int?
 State.populationPeriod: let populationPeriod: String?
 State.state: let state: String
 State.tax: let tax: StateTax?
-State.timezones: let timezones: [String]
+State.timezones: let timezones: [String]?
 State.type: let type: String?
 State: conformsTo Swift.Decodable
 State: conformsTo Swift.Encodable
@@ -2255,7 +2322,7 @@ StateCapital: conformsTo Swift.Sendable
 StateCapital: conformsTo Swift.SendableMetatype
 StateCapital: struct StateCapital
 StateCounties.counties: let counties: [StateCountyItem]
-StateCounties.country: let country: String
+StateCounties.country: let country: String?
 StateCounties.countryName: let countryName: String?
 StateCounties.districts: var districts: [StateCountyItem] { get }
 StateCounties.init(from:): init(from decoder: any Decoder) throws
@@ -2274,11 +2341,11 @@ StateCountyDeep: conformsTo Swift.Encodable
 StateCountyDeep: conformsTo Swift.Sendable
 StateCountyDeep: conformsTo Swift.SendableMetatype
 StateCountyDeep: struct StateCountyDeep
-StateCountyItem.county: let county: String
-StateCountyItem.district: var district: String { get }
+StateCountyItem.county: let county: String?
+StateCountyItem.district: var district: String? { get }
 StateCountyItem.init(from:): init(from decoder: any Decoder) throws
 StateCountyItem.isoCode: let isoCode: String?
-StateCountyItem.name: let name: String
+StateCountyItem.name: let name: String?
 StateCountyItem.population: let population: Int?
 StateCountyItem.populationPeriod: let populationPeriod: String?
 StateCountyItem.type: let type: String?
@@ -2362,7 +2429,8 @@ TimeResolution: conformsTo Swift.Encodable
 TimeResolution: conformsTo Swift.Sendable
 TimeResolution: conformsTo Swift.SendableMetatype
 TimeResolution: struct TimeResolution
-TimeResolutionAlternative.at: let at: String?
+TimeResolutionAlternative.at: var at: String? { get }
+TimeResolutionAlternative.datetime: let datetime: String?
 TimeResolutionAlternative.init(from:): init(from decoder: any Decoder) throws
 TimeResolutionAlternative.offset: let offset: String?
 TimeResolutionAlternative.unix: let unix: Int64?
@@ -2390,9 +2458,10 @@ TimeSource: conformsTo Swift.Sendable
 TimeSource: conformsTo Swift.SendableMetatype
 TimeSource: enum TimeSource
 TimeTransition.after: let after: TimeTransitionState?
-TimeTransition.at: let at: String?
+TimeTransition.at: var at: String? { get }
 TimeTransition.before: let before: TimeTransitionState?
 TimeTransition.changeSeconds: let changeSeconds: Int?
+TimeTransition.datetime: let datetime: String?
 TimeTransition.init(from:): init(from decoder: any Decoder) throws
 TimeTransition: conformsTo Swift.Decodable
 TimeTransition: conformsTo Swift.Encodable
@@ -2400,7 +2469,8 @@ TimeTransition: conformsTo Swift.Sendable
 TimeTransition: conformsTo Swift.SendableMetatype
 TimeTransition: struct TimeTransition
 TimeTransitionState.abbreviation: let abbreviation: String?
-TimeTransitionState.at: let at: String?
+TimeTransitionState.at: var at: String? { get }
+TimeTransitionState.datetime: let datetime: String?
 TimeTransitionState.dst: let dst: Bool?
 TimeTransitionState.init(from:): init(from decoder: any Decoder) throws
 TimeTransitionState.offset: let offset: String?
@@ -2410,7 +2480,7 @@ TimeTransitionState: conformsTo Swift.Encodable
 TimeTransitionState: conformsTo Swift.Sendable
 TimeTransitionState: conformsTo Swift.SendableMetatype
 TimeTransitionState: struct TimeTransitionState
-TimeZoneEntry.abbreviation: let abbreviation: String
+TimeZoneEntry.abbreviation: let abbreviation: String?
 TimeZoneEntry.area: let area: String?
 TimeZoneEntry.countries: let countries: [String]
 TimeZoneEntry.dst: let dst: Bool
@@ -2424,7 +2494,8 @@ TimeZoneEntry: conformsTo Swift.Encodable
 TimeZoneEntry: conformsTo Swift.Sendable
 TimeZoneEntry: conformsTo Swift.SendableMetatype
 TimeZoneEntry: struct TimeZoneEntry
-TimeZones.at: let at: String?
+TimeZones.at: var at: String? { get }
+TimeZones.datetime: let datetime: String?
 TimeZones.encode(to:): func encode(to encoder: any Encoder) throws
 TimeZones.init(from:): init(from decoder: any Decoder) throws
 TimeZones.timezoneDatabaseVersion: let timezoneDatabaseVersion: String
@@ -2437,11 +2508,13 @@ TimeZones: conformsTo Swift.SendableMetatype
 TimeZones: struct TimeZones
 TimeZonesOptions.abbreviation: var abbreviation: String?
 TimeZonesOptions.area: var area: String?
-TimeZonesOptions.at: var at: String?
+TimeZonesOptions.at: var at: String? { get set }
 TimeZonesOptions.country: var country: String?
+TimeZonesOptions.datetime: var datetime: String?
 TimeZonesOptions.details: var details: Bool
 TimeZonesOptions.dst: var dst: Bool?
 TimeZonesOptions.init(country:area:offset:abbreviation:dst:observesDst:at:details:sort:): init(country: String? = nil, area: String? = nil, offset: String? = nil, abbreviation: String? = nil, dst: Bool? = nil, observesDst: Bool? = nil, at: String? = nil, details: Bool = false, sort: String? = nil)
+TimeZonesOptions.init(country:area:offset:abbreviation:dst:observesDst:datetime:details:sort:): init(country: String? = nil, area: String? = nil, offset: String? = nil, abbreviation: String? = nil, dst: Bool? = nil, observesDst: Bool? = nil, datetime: String, details: Bool = false, sort: String? = nil)
 TimeZonesOptions.observesDst: var observesDst: Bool?
 TimeZonesOptions.offset: var offset: String?
 TimeZonesOptions.sort: var sort: String?
@@ -2449,7 +2522,8 @@ TimeZonesOptions: conformsTo Swift.Sendable
 TimeZonesOptions: conformsTo Swift.SendableMetatype
 TimeZonesOptions: struct TimeZonesOptions
 Timezone.abbreviation: let abbreviation: String?
-Timezone.at: let at: String?
+Timezone.at: var at: String? { get }
+Timezone.datetime: let datetime: String?
 Timezone.dst: let dst: Bool?
 Timezone.dstOffsetSeconds: let dstOffsetSeconds: Int?
 Timezone.init(from:): init(from decoder: any Decoder) throws
@@ -2468,7 +2542,7 @@ Timezone.standardOffsetSeconds: let standardOffsetSeconds: Int?
 Timezone.targets: let targets: [TimezoneConversionTarget]?
 Timezone.timezone: let timezone: String?
 Timezone.timezoneDatabaseVersion: let timezoneDatabaseVersion: String?
-Timezone.to: let to: TimezoneConversionTarget?
+Timezone.to: let to: [TimezoneConversionTarget]?
 Timezone.unix: let unix: Int64?
 Timezone: conformsTo Swift.Decodable
 Timezone: conformsTo Swift.Encodable
@@ -2476,7 +2550,8 @@ Timezone: conformsTo Swift.Sendable
 Timezone: conformsTo Swift.SendableMetatype
 Timezone: struct Timezone
 TimezoneConversionTarget.abbreviation: let abbreviation: String?
-TimezoneConversionTarget.at: let at: String
+TimezoneConversionTarget.at: var at: String { get }
+TimezoneConversionTarget.datetime: let datetime: String
 TimezoneConversionTarget.dst: let dst: Bool
 TimezoneConversionTarget.init(from:): init(from decoder: any Decoder) throws
 TimezoneConversionTarget.name: let name: String?
@@ -2515,8 +2590,9 @@ TimezoneDeep: conformsTo Swift.Encodable
 TimezoneDeep: conformsTo Swift.Sendable
 TimezoneDeep: conformsTo Swift.SendableMetatype
 TimezoneDeep: struct TimezoneDeep
-TimezoneNextDST.abbreviation: let abbreviation: String
-TimezoneNextDST.at: let at: String
+TimezoneNextDST.abbreviation: let abbreviation: String?
+TimezoneNextDST.at: var at: String { get }
+TimezoneNextDST.datetime: let datetime: String
 TimezoneNextDST.dst: let dst: Bool
 TimezoneNextDST.init(from:): init(from decoder: any Decoder) throws
 TimezoneNextDST.offset: let offset: String
@@ -2529,6 +2605,7 @@ Useragent.ai: let ai: Bool?
 Useragent.bot: let bot: Bool
 Useragent.botDetails: let botDetails: UseragentBot?
 Useragent.browser: let browser: UseragentBrowserDeep?
+Useragent.client: let client: UseragentClient?
 Useragent.device: let device: UseragentDeviceDeep?
 Useragent.engine: let engine: UseragentEngineDeep?
 Useragent.headless: let headless: Bool?
@@ -2569,6 +2646,20 @@ UseragentBrowserDeep: conformsTo Swift.Encodable
 UseragentBrowserDeep: conformsTo Swift.Sendable
 UseragentBrowserDeep: conformsTo Swift.SendableMetatype
 UseragentBrowserDeep: struct UseragentBrowserDeep
+UseragentClient.brands: let brands: [UseragentBrowserBrand]
+UseragentClient.category: let category: String?
+UseragentClient.engine: let engine: UseragentEngineDeep?
+UseragentClient.init(from:): init(from decoder: any Decoder) throws
+UseragentClient.name: let name: String?
+UseragentClient.type: let type: String?
+UseragentClient.url: let url: String?
+UseragentClient.vendor: let vendor: String?
+UseragentClient.version: let version: String?
+UseragentClient: conformsTo Swift.Decodable
+UseragentClient: conformsTo Swift.Encodable
+UseragentClient: conformsTo Swift.Sendable
+UseragentClient: conformsTo Swift.SendableMetatype
+UseragentClient: struct UseragentClient
 UseragentDeep.ai: let ai: Bool?
 UseragentDeep.bot: let bot: UseragentBot?
 UseragentDeep.browser: let browser: UseragentBrowserDeep?
@@ -2582,6 +2673,7 @@ UseragentDeep: conformsTo Swift.Encodable
 UseragentDeep: conformsTo Swift.Sendable
 UseragentDeep: conformsTo Swift.SendableMetatype
 UseragentDeep: struct UseragentDeep
+UseragentDeviceDeep.architecture: let architecture: String?
 UseragentDeviceDeep.brand: let brand: String?
 UseragentDeviceDeep.cpu: let cpu: String?
 UseragentDeviceDeep.init(from:): init(from decoder: any Decoder) throws

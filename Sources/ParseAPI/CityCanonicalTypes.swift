@@ -33,7 +33,7 @@ public struct CityResource: Codable, Sendable {
     public let romanizationLanguage: String?
     public let match: CityMatch?
     public let id: String
-    public let object: String
+    public let object: String?
     public let name: String?
     public let nameLocal: String?
     public let country: String?
@@ -65,14 +65,14 @@ public struct CityResource: Codable, Sendable {
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case nameRomanized, romanizationLanguage, match, id, object, name, nameLocal, country, countryName, state, stateName, county, countyName, type, grain, latitude, longitude, timezone, distance, distanceMi, parent, capitalOf, elevation, elevationFt, population, populationObservedOn, populationBasis, area, landArea, waterArea }
+    private enum CodingKeys: String, CodingKey { case nameRomanized, romanizationLanguage, match, id, object, name, nameLocal, country, countryName, state, stateName, county, countyName, type, grain, level, latitude, longitude, timezone, distance, distanceMi, parent, capitalOf, elevation, elevationFt, population, populationObservedOn, populationBasis, area, landArea, waterArea }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         nameRomanized = try values.decodeIfPresent(String.self, forKey: .nameRomanized)
         romanizationLanguage = try values.decodeIfPresent(String.self, forKey: .romanizationLanguage)
         match = try values.decodeIfPresent(CityMatch.self, forKey: .match)
         id = try values.decode(String.self, forKey: .id)
-        object = try values.decode(String.self, forKey: .object)
+        object = try values.decodeIfPresent(String.self, forKey: .object)
         name = try values.decodeIfPresent(String.self, forKey: .name)
         nameLocal = try values.decodeIfPresent(String.self, forKey: .nameLocal)
         country = try values.decodeIfPresent(String.self, forKey: .country)
@@ -83,6 +83,7 @@ public struct CityResource: Codable, Sendable {
         countyName = try decodeCountyWire(String.self, from: decoder, canonical: "countyName", legacy: "districtName")
         type = try values.decodeIfPresent(String.self, forKey: .type)
         grain = try values.decodeIfPresent(String.self, forKey: .grain)
+        level = try values.decodeIfPresent(String.self, forKey: .level)
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
         longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
         timezone = try values.decodeIfPresent(String.self, forKey: .timezone)
@@ -99,6 +100,7 @@ public struct CityResource: Codable, Sendable {
         landArea = try values.decodeIfPresent(Double.self, forKey: .landArea)
         waterArea = try values.decodeIfPresent(Double.self, forKey: .waterArea)
     }
+	public let level: String?
 }
 
 /// Safe bounded identities on HTTP409 ambiguous_city; no Deep fields.
@@ -116,8 +118,8 @@ public struct CityAmbiguityCandidate: Codable, Sendable {
 
 /// Reviewed relationships only. Empty data does not prove no relatives exist.
 public struct CityRelations: Codable, Sendable {
-    public let object: String
-    public let data: [CityResource]
+    public let object: String?
+    public let data: [CityResource]?
     public let hasMore: Bool?
     public let url: String?
     public let nextCursor: String?
@@ -125,15 +127,27 @@ public struct CityRelations: Codable, Sendable {
     public let relationship: String
     public let coverage: String
     public let parentId: String?
+	public let next: String?
+	public let cities: [City]
 }
 
 public struct CityDistance: Codable, Sendable {
-    public let object: String
+    public let object: String?
     public let from: String
     public let to: String
     public let distance: Double?
     public let distanceMi: Double?
     public let method: String
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        object = try values.decodeIfPresent(String.self, forKey: .object) ?? "city_distance"
+        from = try values.decode(String.self, forKey: .from)
+        to = try values.decode(String.self, forKey: .to)
+        distance = try values.decodeIfPresent(Double.self, forKey: .distance)
+        distanceMi = try values.decodeIfPresent(Double.self, forKey: .distanceMi)
+        method = try values.decode(String.self, forKey: .method)
+    }
 }
 
 public struct CityRelationsOptions: Sendable {

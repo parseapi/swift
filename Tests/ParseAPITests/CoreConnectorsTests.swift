@@ -19,7 +19,7 @@ import Testing
  oldPostal["neighbors"]=NSNull();#expect(try decoder.decode(PostalDeep.self,from:JSONSerialization.data(withJSONObject:oldPostal)).neighbors==nil)
  oldPostal["neighbors"]=[] as [String];#expect(try decoder.decode(PostalDeep.self,from:JSONSerialization.data(withJSONObject:oldPostal)).neighbors==[])
  let n=try read(Industry.self,"industry");#expect(n.children?.first?.naics=="111")
- let search=try read(NAICSSearch.self,"industry_search");#expect(search.results.first?.naics=="722515"&&search.results.first?.match?.text=="Coffee shops, on premise brewing")
+ let search=try read(NAICSSearch.self,"industry_search");#expect(search.results?.first?.naics=="722515"&&search.results?.first?.match?.text=="Coffee shops, on premise brewing")
  let e=try read(Emoji.self,"emoji");#expect(e.base=="👍"&&e.variants?.first?.emoji=="👍🏽")
  let co=try read(CompanyProfile.self,"company");#expect(co.identifiers?.first?.value=="0000320193"&&co.phoneNumbers?.first?.country=="US"&&co.phoneNumbers?.first?.e164=="+14089961010")
  var old=objects["country"] as! [String:Any];for key in ["iso_alpha3","borders","capital"]{old.removeValue(forKey:key)}

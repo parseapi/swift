@@ -115,7 +115,7 @@ func makeClient(
 	@Test func pointCoordsAndDeep() async throws {
 		let stub = StubTransport(body: #"{"latitude":36.07,"longitude":-79.79,"country":"US","country_name":null,"state":null,"state_name":null,"district":null,"district_name":null,"elevation":null,"elevation_ft":null,"resolution":null}"#)
 		_ = try await makeClient(stub).point(36.07, -79.79, deep: true)
- #expect(stub.requests[0].url!.absoluteString == "https://api.parseapi.com/point?lat=36.07&lon=-79.79&deep=true")
+ #expect(stub.requests[0].url!.absoluteString == "https://api.parseapi.com/point?lat=36.07&lon=-79.79")
 	}
 
 	@Test func deepOmittedWhenFalse() async throws {
@@ -153,10 +153,11 @@ func makeClient(
  #expect(stub.requests[0].value(forHTTPHeaderField: "X-App-Id") == "com.example.weather")
 	}
 
-	@Test func useragentReplacesUA() async throws {
+	@Test func useragentKeepsSDKIdentity() async throws {
 		let stub = StubTransport(body: #"{"useragent":"x","device":{"type":null},"os":{"name":null},"browser":{"name":null},"bot":false,"mobile":false}"#)
 		_ = try await makeClient(stub).useragent("SomeAgent/1.0")
- #expect(stub.requests[0].value(forHTTPHeaderField: "User-Agent") == "SomeAgent/1.0")
+ #expect(stub.requests[0].value(forHTTPHeaderField: "User-Agent") == "parseapi-swift/\(ParseAPI.version)")
+ #expect(URLComponents(url: stub.requests[0].url!, resolvingAgainstBaseURL: false)?.queryItems == [URLQueryItem(name: "ua", value: "SomeAgent/1.0")])
 	}
 }
 
@@ -299,10 +300,10 @@ struct TimeTests {
 		}
  #expect(stub.requests.isEmpty)
 		let result = try await parse.time("UTC", targets: ["UTC", "Asia/Tokyo", "UTC"])
- #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time/UTC?targets=UTC%2CAsia%2FTokyo%2CUTC")
+ #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time/UTC?to=UTC%2CAsia%2FTokyo%2CUTC")
  #expect(result.targets?.count == 2 && result.targets?.last?.unix == 0)
 		_ = try await parse.timeAt(0, 0, targets: ["UTC", "Asia/Tokyo", "UTC"])
- #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time?lat=0&lon=0&targets=UTC%2CAsia%2FTokyo%2CUTC")
+ #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time?lat=0&lon=0&to=UTC%2CAsia%2FTokyo%2CUTC")
 		for body in ["{}", #"{"targets":null}"#] {
  #expect(try await makeClient(StubTransport(body: body)).time("UTC").targets == nil) }
  #expect(try await makeClient(StubTransport(body: #"{"targets":[]}"#)).time("UTC").targets?.isEmpty == true)
@@ -324,24 +325,24 @@ struct TimeTests {
  #expect(stub.requests[1].url!.absoluteString == "https://api.parseapi.com/time?lat=0&lon=0")
 		for mode in ["compatible", "earlier", "later", "reject"] {
 			_ = try await parse.time("America/New_York", at: "2026-11-01T01:30:00", to: "UTC", disambiguation: mode)
- #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time/America%2FNew_York?at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=\(mode)")
+ #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time/America%2FNew_York?datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=\(mode)")
 			_ = try await parse.timeAt(40.71, -74.01, at: "2026-11-01T01:30:00", to: "UTC", disambiguation: mode)
- #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time?lat=40.71&lon=-74.01&at=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=\(mode)")
+ #expect(stub.requests.last!.url!.absoluteString == "https://api.parseapi.com/time?lat=40.71&lon=-74.01&datetime=2026-11-01T01%3A30%3A00&to=UTC&disambiguation=\(mode)")
 		}
 	}
 	@Test func clocksKeepEpochZeroAndNulls() async throws {
 		let historical = try await makeClient(StubTransport(body: #"{"at":"1880-01-01T00:00:00-04:56:02","timezone":"America/New_York","offset_seconds":-17762,"offset_minutes":-296}"#)).time("America/New_York")
  #expect(historical.offsetSeconds == -17762 && historical.offsetMinutes == -296)
-		let stub = StubTransport(body: #"{"timezone":"UTC","at":"1970-01-01T00:00:00+00:00","unix":0,"to":{"timezone":"UTC","offset":"+00:00","dst":false,"at":"1970-01-01T00:00:00+00:00","unix":0,"offset_minutes":0}}"#)
+		let stub = StubTransport(body: #"{"timezone":"UTC","at":"1970-01-01T00:00:00+00:00","unix":0,"to":[{"timezone":"UTC","offset":"+00:00","dst":false,"at":"1970-01-01T00:00:00+00:00","unix":0,"offset_minutes":0}]}"#)
 		let parse = try makeClient(stub)
 		let clock: Time = try await parse.time()
  #expect(stub.requests[0].url!.absoluteString == "https://api.parseapi.com/time")
  #expect(clock.unix == 0)
- #expect(clock.to?.unix == 0)
+ #expect(clock.to?.first?.unix == 0)
 		_ = try await parse.time("America/New_York", at: "2026-09-05T15:00:00", to: "Asia/Tokyo")
- #expect(stub.requests[1].url!.absoluteString == "https://api.parseapi.com/time/America%2FNew_York?at=2026-09-05T15%3A00%3A00&to=Asia%2FTokyo")
+ #expect(stub.requests[1].url!.absoluteString == "https://api.parseapi.com/time/America%2FNew_York?datetime=2026-09-05T15%3A00%3A00&to=Asia%2FTokyo")
 		_ = try await parse.timeAt(0, 0, at: "1970-01-01T00:00:00Z", to: "UTC")
- #expect(stub.requests[2].url!.absoluteString == "https://api.parseapi.com/time?lat=0&lon=0&at=1970-01-01T00%3A00%3A00Z&to=UTC")
+ #expect(stub.requests[2].url!.absoluteString == "https://api.parseapi.com/time?lat=0&lon=0&datetime=1970-01-01T00%3A00%3A00Z&to=UTC")
 		let unknown = StubTransport(body: #"{"timezone":null,"at":null,"unix":null,"to":null}"#)
 		let empty = try await makeClient(unknown).timeAt(0, 0)
  #expect(empty.at == nil && empty.unix == nil && empty.to == nil)

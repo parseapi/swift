@@ -67,7 +67,7 @@ import FoundationNetworking
         let a = try await makeClient(address).address("123 Main St", country: "US", deep: true)
  #expect(a.valid)
  #expect(address.requests.count == 1)
- #expect(address.requests[0].url?.absoluteString.hasSuffix("/address/123%20Main%20St?country=US&deep=true") == true)
+ #expect(address.requests[0].url?.absoluteString.hasSuffix("/address/123%20Main%20St?country=US") == true)
         let search = StubTransport(body: #"{"q":"123 Main","addresses":[{"address":"123 Main St","postal":"28202"}]}"#)
         let hits = try await makeClient(search).addressSearch("123 Main", country: "US", postal: "28202")
  #expect(hits.addresses[0].postal == "28202")

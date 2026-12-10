@@ -23,3 +23,15 @@ import Testing
  #expect(z.amount==0)
  #expect(z.converted==0)
 }
+
+@Test func labeledCurrencyRatePreservesDirectionAndExistingFunctionReference() async throws {
+    let stub = StubTransport(body: #"{"base":"USD","quote":"EUR","date":"2026-01-05","rate":0.85}"#)
+    let client = try makeClient(stub)
+    let original = client.currencyRate
+    _ = try await original("USD", "EUR", "2026-01-05", 2)
+    _ = try await client.currencyRate(from: "USD", to: "EUR", date: "2026-01-05", amount: 2)
+    let urls = stub.requests.compactMap { $0.url }
+    #expect(urls.count == 2)
+    #expect(urls.first?.path == "/currency/USD/EUR")
+    #expect(urls.first == urls.last)
+}

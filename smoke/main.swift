@@ -59,7 +59,7 @@ await expectOk("country", { try await parse.country("US") }) { $0.country == "US
 await expectOk("countryStates", { try await parse.countryStates("US") }) { $0.states.count >= 50 ? nil : "too few states" }
 await expectOk("state", { try await parse.state("NC", country: "US") }) { $0.name == "North Carolina" ? nil : "wrong name" }
 await expectOk("stateDistricts", { try await parse.stateDistricts("NC", country: "US") }) { $0.districts.isEmpty ? "no districts" : nil }
-await expectOk("district", { try await parse.district("37081") }) { $0.name.contains("Guilford") ? nil : "wrong district" }
+await expectOk("district", { try await parse.district("37081") }) { $0.name?.contains("Guilford") == true ? nil : "wrong district" }
 
 var cityId: String? = nil
 await expectOk("city", { try await parse.city("charlotte", country: "US") }) {
@@ -88,26 +88,25 @@ await expectOk("phone", { try await parse.phone("+14155552671") }) { $0.phone ==
 await expectOk("carrier junk free", { try await parse.carrier("555-0100") }) { $0.valid == false ? nil : "expected invalid" }
 await expectOk("caller junk free", { try await parse.caller("555-0100") }) { $0.valid == false ? nil : "expected invalid" }
 await expectOk("hlr junk free", { try await parse.hlr("555-0100") }) { $0.valid == false ? nil : "expected invalid" }
-await expectOk("domain", { try await parse.domain("gmail.com") }) { $0.available == false ? nil : "gmail available?" }
+await expectOk("domain", { try await parse.domain("gmail.com") }) { $0.registered == true ? nil : "gmail available?" }
 await expectOk("asn", { try await parse.asn("AS13335") }) { $0.asn == 13335 ? nil : "wrong ASN" }
 await expectOk("dns", { try await parse.dns("example.com", type: "A") }) { $0.records.contains { $0.type == "A" } ? nil : "no A records" }
 await expectOk("mx", { try await parse.mx("gmail.com") }) { $0.mx.isEmpty ? "no mx" : nil }
-await expectOk("useragent", { try await parse.useragent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36") }) { $0.browser?.name == "Chrome" ? nil : "browser \($0.browser?.name ?? "nil")" }
+await expectOk("useragent", { try await parse.useragent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36") }) { $0.client?.name == "Chrome" ? nil : "browser \($0.client?.name ?? "nil")" }
 await expectOk("language", { try await parse.language("en") }) { $0.language == "en" && $0.name == "English" ? nil : "wrong language" }
 await expectOk("name", { try await parse.name("BILLY O'SHALL") }) { $0.name == "Billy O'Shall" && $0.valid ? nil : "wrong name" }
 await expectOk("timezone", { try await parse.timezone("America/New_York") }) { $0.offset == "-04:00" || $0.offset == "-05:00" ? nil : "wrong offset" }
 await expectOk("timezoneAt", { try await parse.timezoneAt(40.7128, -74.006) }) { $0.timezone == "America/New_York" ? nil : "zone \($0.timezone ?? "nil")" }
 await expectOk("holiday", { try await parse.holiday("US") }) { $0.holidays.count > 5 ? nil : "too few holidays" }
-await expectOk("holidayDate", { try await parse.holidayDate("US", "2026-12-25") }) { $0.holiday?.name == "Christmas Day" ? nil : "not christmas" }
-await expectOk("holiday null (not a holiday)", { try await parse.holidayDate("US", "2026-08-12") }) { $0.holiday == nil ? nil : "expected nil" }
+await expectOk("holidayDate", { try await parse.holidayDate("US", "2026-12-25") }) { $0.holidays.contains { $0.name == "Christmas Day" } ? nil : "not christmas" }
+await expectOk("holiday null (not a holiday)", { try await parse.holidayDate("US", "2026-08-12") }) { $0.holidays.isEmpty ? nil : "expected nil" }
 await expectOk("elevation", { try await parse.elevation(35.2271, -80.8431) }) { $0.elevation != nil ? nil : "no elevation" }
 await expectOk("point", { try await parse.point(36.0726, -79.792) }) { $0.country == "US" ? nil : "country \($0.country ?? "nil")" }
 await expectOk("weather", { try await parse.weather(40.7128, -74.006) }) { $0.station?.id != nil ? nil : "no station" }
 await expectOk("emoji", { try await parse.emoji("rocket") }) { $0.emoji == "\u{1F680}" ? nil : "wrong emoji" }
 await expectOk("emojiSearch", { try await parse.emojiSearch("fire", limit: 5) }) { $0.emojis.isEmpty ? "no results" : nil }
 
-// Deep triad: asked on a free-deep endpoint always yields an object.
-await expectOk("point optional detail", { try await parse.point(36.0726, -79.792, deep: true) }) { $0.country != nil ? nil : "country missing" }
+await expectOk("point country", { try await parse.point(36.0726, -79.792) }) { $0.country == "US" ? nil : "wrong country" }
 
 // Honest 404 and auth errors.
 await expectError("honest 404", { try await parse.city("notarealcityxyz") }, code: "not_found")

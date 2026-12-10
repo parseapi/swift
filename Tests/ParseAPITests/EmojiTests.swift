@@ -3,6 +3,13 @@ import Testing
 @testable import ParseAPI
 
 @Suite struct EmojiCatalogTests {
+	@Test func optionalVariantEncodings() throws {
+		let choices = try JSONDecoder().decode([EmojiVariant].self, from: Data(#"[{"emoji":"🤝🏻","tones":["light"],"unicode":"1F91D 1F3FB","hex":"1F91D-1F3FB"},{"emoji":"🫱🏻‍🫲🏿","tones":["light","dark"]}]"#.utf8))
+		#expect(choices[0].unicode == "1F91D 1F3FB")
+		#expect(choices[0].hex == "1F91D-1F3FB")
+		#expect(choices[1].unicode == nil && choices[1].hex == nil)
+	}
+
 	@Test func actualArtwork() async throws {
 		let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Fixtures/emoji-artwork.json")
 		let fixture = try #require(JSONSerialization.jsonObject(with: Data(contentsOf:path)) as? [String:Any])
@@ -36,7 +43,7 @@ import Testing
  #expect(parse.requests[0].httpMethod == "GET")
  #expect(URLComponents(url:parse.requests[0].url!,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name=="text"})?.value=="x 👍🏿 👍🏿")
  #expect(parse.requests[0].httpBody == nil)
- #expect(parse.requests[0].value(forHTTPHeaderField:"X-API-Version") == "2.2.0")
+ #expect(parse.requests[0].value(forHTTPHeaderField:"X-API-Version") == "2.4.0")
 		let taxonomy = try await makeClient(StubTransport(body:#"{"categories":[{"category":"People & Body","subcategories":["hand-fingers-closed"]}]}"#)).emojiCategories()
  #expect(taxonomy.categories[0].subcategories == ["hand-fingers-closed"])
 	}
@@ -66,6 +73,8 @@ import Testing
  @Test func privateConversion() async throws {
   let conversion=StubTransport(body:#"{"text":"🐈","total":1,"replacements":[{"emoji":"🐈","shortcode":":cat:","start":0,"end":5}],"unresolved":[]}"#)
  #expect(try await makeClient(conversion).emojiConvert(":cat:",direction:"to_emoji",shortcodeSource:"cldr").text == "🐈")
+ #expect(try await makeClient(conversion).emojiConvert(":cat:", direction: "to_emoji").text == "🐈")
+ #expect(conversion.requests.last?.url?.query?.contains("shortcode_source=cldr") == true)
  #expect(conversion.requests[0].httpMethod == "GET")
  #expect(URLComponents(url:conversion.requests[0].url!,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name=="text"})?.value == ":cat:")
  }

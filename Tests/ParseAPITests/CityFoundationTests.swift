@@ -3,6 +3,66 @@ import Testing
 @testable import ParseAPI
 
 @Suite struct CityFoundationTests {
+	@Test func labeledCoordinatesSendLatitudeAndLongitudeInOrder() async throws {
+		let stub = StubTransport(status: 404, body: #"{"code":"not_found"}"#)
+		let client = try makeClient(stub)
+		let calls: [(String, () async throws -> Void)] = [
+			("/city", { _ = try await client.cityNearest(latitude: 12, longitude: -34) }),
+			("/city", { _ = try await client.cityNearbyCoordinates(latitude: 12, longitude: -34) }),
+			("/time", { _ = try await client.timeAt(latitude: 12, longitude: -34) }),
+			("/timezone", { _ = try await client.timezoneAt(latitude: 12, longitude: -34) }),
+			("/point", { _ = try await client.point(latitude: 12, longitude: -34) }),
+			("/elevation", { _ = try await client.elevation(latitude: 12, longitude: -34) }),
+			("/weather", { _ = try await client.weather(latitude: 12, longitude: -34) })
+		]
+		for (path, call) in calls {
+			do { try await call(); Issue.record("Expected fixture error") }
+			catch let e as ParseAPIError { #expect(e.code == "not_found") }
+			let url = try #require(stub.requests.last?.url)
+			let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+			#expect(url.path == path)
+			#expect(items?.first { $0.name == "lat" }?.value == "12")
+			#expect(items?.first { $0.name == "lon" }?.value == "-34")
+		}
+	}
+
+	@Test func otherLookupChoicesFollowTheirErrorCode() async throws {
+		let cases: [(String, KeyPath<LookupMatch, String?>, String)] = [
+			(##"{"code":"ambiguous_company","matches":[{"id":"co_4qjm36kuqrnn","name":"TEEKAY CORP LTD"}]}"##, \.id, "co_4qjm36kuqrnn"),
+			(##"{"code":"ambiguous_state","matches":[{"country":"AR","state":"F","name":"La Rioja","type":null}]}"##, \.state, "F"),
+			(##"{"code":"ambiguous_county","matches":[{"country":"US","state":null,"county":"01129","name":"Washington County"}]}"##, \.county, "01129"),
+			(##"{"code":"ambiguous_emoji","matches":[{"emoji":"#️⃣","name":"Keycap: #"}]}"##, \.emoji, "#️⃣"),
+		]
+		for (body, field, value) in cases {
+			let client = try makeClient(StubTransport(status: 409, body: body))
+			do { _ = try await client.city("fixture"); Issue.record("Expected conflict") }
+			catch let e as ParseAPIError { #expect(e.matches?.first?[keyPath: field] == value) }
+		}
+		let client = try makeClient(StubTransport(status: 409, body: #"{"code":"ambiguous_postal","countries":["US",null,"gb","GB","XYZ"]}"#))
+		do { _ = try await client.city("fixture"); Issue.record("Expected conflict") }
+		catch let e as ParseAPIError { #expect(e.countries == ["US", "GB"]) }
+	}
+
+	@Test func selectedCityNeighborsUseTheExactID() async throws {
+		let stub = StubTransport([
+			(409, #"{"code":"ambiguous_city","matches":[{"id":"city_ybw9xzwp7qrq","state":"OR"}]}"#, [:]),
+			(200, #"{"city":"Portland","country":"US","radius":5,"unit":"km","nearby":[],"next":"/city/page"}"#, [:])
+		])
+		let client = try makeClient(stub)
+		do {
+			_ = try await client.city("Portland")
+			Issue.record("Expected ambiguity")
+		} catch let error as ParseAPIError {
+			let id = try #require(error.matches?.first?.id)
+			let page = try await client.cityNearby(id: id, limit: 1)
+			#expect(page.next == "/city/page")
+		}
+		#expect(stub.requests.map { $0.value(forHTTPHeaderField: "X-API-Version") } == ["2.4.0", "2.4.0"])
+		#expect(stub.requests.last?.url?.path == "/city/id/city_ybw9xzwp7qrq/nearby")
+		#expect(stub.requests.last?.url?.query == "limit=1")
+	}
+
+
 	private let core = #"{"id":"city_222222222222","name":"Fixture","country":"JP","distance":0,"distance_mi":0}"#
 	private let rich = #"{"id":"city_222222222222","name":"Fixture","country":"JP","distance":0,"distance_mi":0,"grain":"subdivision","parent":{"id":"city_333333333333","name":null,"name_local":"市","country":"JP","state":"14","type":"city","grain":"municipality","future":true},"future":true,"population":0,"population_observed_on":"2025-12-31","population_basis":"registered_population"}"#
 
@@ -22,13 +82,13 @@ import Testing
 	}
 
 	@Test func optionsForwardToEachRouteAndExistingFunctionReferenceKeepsItsSignature() async throws {
-		let options = CityOptions(country:"JP",state:"14",type:"ward",grain:"subdivision",aliases:true,hierarchy:true,ambiguity:"error",deep:true,lang:"ja")
+		let options = CityOptions(country:"JP",state:"14",type:"ward",level:"subdivision",aliases:true,hierarchy:true,ambiguity:"error",deep:true,lang:"ja")
 		let calls: [(String, (ParseAPI) async throws -> Void, [String:String])] = [
-			("/city/Fixture", { _ = try await $0.city("Fixture", options:options) }, ["country":"JP","state":"14","type":"ward","grain":"subdivision","aliases":"true","hierarchy":"true","ambiguity":"error","deep":"true","lang":"ja"]),
-			("/city/id/city_222222222222", { _ = try await $0.cityId("city_222222222222",options:options) }, ["hierarchy":"true","deep":"true","lang":"ja"]),
-			("/city", { _ = try await $0.citySearch("Fi",limit:5,options:options) }, ["q":"Fi","limit":"5","country":"JP","state":"14","type":"ward","grain":"subdivision","aliases":"true","hierarchy":"true","deep":"true","lang":"ja"]),
-			("/city", { _ = try await $0.cityNearest(0,0,options:options) }, ["lat":"0","lon":"0","country":"JP","state":"14","type":"ward","grain":"subdivision","hierarchy":"true","deep":"true","lang":"ja"]),
-			("/city/Fixture/nearby", { _ = try await $0.cityNearby("Fixture",radius:10,unit:"km",limit:5,options:options) }, ["radius":"10","unit":"km","limit":"5","country":"JP","state":"14","type":"ward","grain":"subdivision","aliases":"true","hierarchy":"true","ambiguity":"error","deep":"true","lang":"ja"]),
+			("/city/Fixture", { _ = try await $0.city("Fixture", options:options) }, ["country":"JP","state":"14","type":"ward","level":"subdivision","aliases":"true","ambiguity":"error","lang":"ja"]),
+			("/city/id/city_222222222222", { _ = try await $0.city(id: "city_222222222222", options: options) }, ["lang":"ja"]),
+			("/city", { _ = try await $0.citySearch("Fi",limit:5,options:options) }, ["q":"Fi","limit":"5","country":"JP","state":"14","type":"ward","level":"subdivision","aliases":"true","lang":"ja"]),
+			("/city", { _ = try await $0.cityNearest(0,0,options:options) }, ["lat":"0","lon":"0","country":"JP","state":"14","type":"ward","level":"subdivision","lang":"ja"]),
+			("/city/Fixture/nearby", { _ = try await $0.cityNearby("Fixture",radius:10,unit:"km",limit:5,options:options) }, ["radius":"10","unit":"km","limit":"5","country":"JP","state":"14","type":"ward","level":"subdivision","aliases":"true","ambiguity":"error","lang":"ja"]),
 		]
 		for (path, call, expected) in calls {
 			let body = path.contains("nearby") ? #"{"city":"Fixture","country":"JP","radius":10,"unit":"km","nearby":[]}"#

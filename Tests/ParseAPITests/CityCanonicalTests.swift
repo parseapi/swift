@@ -24,7 +24,7 @@ import Testing
     }
 
     @Test func explicitMatchingRetainsSuggestionEvidence() async throws {
-        let stub=StubTransport(body:#"{"object":"list","data":[{"id":"city_7aj899nvwyku","object":"city","name":"Vienna","country":"AT","match":{"type":"fuzzy","source":"name","value":"Vienna","language":null,"edit_distance":1}}],"has_more":false,"url":"/city","next_cursor":null}"#)
+        let stub=StubTransport(body:#"{"q":"Viena","cities":[{"id":"city_7aj899nvwyku","object":"city","name":"Vienna","country":"AT","match":{"type":"fuzzy","source":"name","value":"Vienna","language":null,"edit_distance":1}}],"next":null}"#)
         let result=try await makeClient(stub).citySearch("Viena",options:CityCollectionOptions(match:"fuzzy",maxDistance:1))
  #expect(result.cities[0].match?.editDistance==1 && result.cities[0].match?.value=="Vienna")
  #expect(query(stub)==["q":"Viena","match":"fuzzy","max_distance":"1"])
@@ -39,7 +39,8 @@ import Testing
         _ = try await makeClient(stub).citySiblings(id)
  #expect(stub.requests.last?.url?.path=="/city/id/\(id)/siblings")
         for value in ["0","null"] {
-            let distance=StubTransport(body:"{\"object\":\"city_distance\",\"from\":\"\(id)\",\"to\":\"\(id)\",\"distance\":\(value),\"distance_mi\":\(value),\"method\":\"great_circle\"}")
+            let marker = value == "0" ? #""object":"city_distance","# : ""
+            let distance=StubTransport(body:"{\(marker)\"from\":\"\(id)\",\"to\":\"\(id)\",\"distance\":\(value),\"distance_mi\":\(value),\"method\":\"great_circle\"}")
             let result=try await makeClient(distance).cityDistance(id,id)
  #expect(result.distance == (value=="0" ? 0 : nil))
  #expect(query(distance).isEmpty)
@@ -49,7 +50,8 @@ import Testing
     @Test func bounded409ChoicesAndOtherErrorsUnchanged() async throws {
         for(status,code,present) in [(409,"ambiguous_city",true),(400,"ambiguous_city",false),(409,"invalid_request",false),(429,"rate_limited",false)] {
             let safe=#"{"id":"city_7aj899nvwyku","object":"city","name":"Vienna","state":null,"population":99,"country":"AT"}"#
-            let stub=StubTransport([(status,"{\"code\":\"\(code)\",\"message\":\"Choose\",\"candidates\":[\(safe),\(safe),\(safe)]}",["Retry-After":"60"])])
+            let unmarked = safe.replacingOccurrences(of: #""object":"city","#, with: "")
+            let stub=StubTransport([(status,"{\"code\":\"\(code)\",\"message\":\"Choose\",\"candidates\":[\(safe),\(unmarked),\(safe)]}",["Retry-After":"60"])])
             do { _ = try await makeClient(stub).city("Vienna",options:CityOptions(ambiguity:"error")); Issue.record("Expected API error") }
             catch let error as ParseAPIError {
  #expect(error.status==status && error.code==code && error.retryAfter=="60")
@@ -64,14 +66,17 @@ import Testing
     @Test func reviewedRomanizedOptInAndNull() async throws {
         let stub=StubTransport(body:#"{"id":"city_7aj899nvwyku","object":"city","name_romanized":"Kitakyūshū","romanization_language":"ja-Latn","name":"Fixture city","country":"JP"}"#);let row=try await makeClient(stub).cityId(id,options:CityOptions(romanized:true))
  #expect(row.nameRomanized=="Kitakyūshū" && row.romanizationLanguage=="ja-Latn")
- #expect(query(stub)==["romanized":"true"])
+ #expect(query(stub)==[:])
         let unknown=StubTransport(body:#"{"id":"city_7aj899nvwyku","object":"city","name_romanized":null,"romanization_language":null,"name":"Fixture city","country":"JP"}"#);let missing=try await makeClient(unknown).cityId(id,options:CityOptions(romanized:true))
  #expect(missing.nameRomanized==nil && missing.romanizationLanguage==nil)
     }
 
 
     @Test func spellingRouteAdaptsClassicEnvelopeOnly() async throws {
-        let body = #"{"object":"list","q":"Viena","data":[{"id":"city_7aj899nvwyku","object":"city","name":"Vienna","country":"AT"}],"has_more":false,"url":"/city/search","next_cursor":null}"#
+        let named = StubTransport(body: #"{"q":"Viena","match":"fuzzy","cities":[],"next_cursor":"next-page"}"#)
+        let current = try await makeClient(named).citySearch("Viena", options: CityCollectionOptions(match:"fuzzy"))
+        #expect(current.cities.isEmpty && current.match == "fuzzy" && current.nextCursor == "next-page")
+        let body = #"{"q":"Viena","cities":[{"id":"city_7aj899nvwyku","object":"city","name":"Vienna","country":"AT"}],"next":null}"#
         let stub = StubTransport(body: body)
         let classic = try await makeClient(stub).citySearch("Viena",options:CityCollectionOptions(match:"fuzzy",maxDistance:1))
  #expect(classic.cities.first?.name == "Vienna" && classic.q == "Viena")
