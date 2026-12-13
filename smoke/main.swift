@@ -62,7 +62,7 @@ await expectOk("stateDistricts", { try await parse.stateDistricts("NC", country:
 await expectOk("district", { try await parse.district("37081") }) { $0.name?.contains("Guilford") == true ? nil : "wrong district" }
 
 var cityId: String? = nil
-await expectOk("city", { try await parse.city("charlotte", country: "US") }) {
+await expectOk("city", { try await parse.city("charlotte", country: "US", state: "NC") }) {
 	if $0.name != "Charlotte" { return "wrong city" }
 	if $0.city?.hasPrefix("city_") != true { return "missing id" }
 	cityId = $0.city
@@ -76,7 +76,7 @@ if let cityId {
 
 await expectOk("citySearch", { try await parse.citySearch("char", country: "US", limit: 5) }) { $0.cities.isEmpty ? "no results" : nil }
 await expectOk("cityNearest", { try await parse.cityNearest(35.2271, -80.8431) }) { $0.distance >= 0 ? nil : "no distance" }
-await expectOk("postal", { try await parse.postal("28202", country: "US") }) { $0.city == "Charlotte" ? nil : "wrong city" }
+await expectOk("postal", { try await parse.postal("28202", country: "US") }) { $0.cityName == "Charlotte" ? nil : "wrong city" }
 await expectOk("postalNearby", { try await parse.postalNearby("28202", country: "US", radius: 40) }) { $0.nearby.isEmpty ? "no nearby" : nil }
 await expectOk("postalDistance", { try await parse.postalDistance("28202", "10001", country: "US") }) { $0.distance > 800 && $0.distance < 1000 ? nil : "distance \($0.distance)" }
 await expectOk("email", { try await parse.email("hello@gmail.com") }) { $0.valid ? nil : "not valid" }
@@ -120,7 +120,7 @@ let env = ProcessInfo.processInfo.environment
 if let appKey = env["PARSEAPI_APP_KEY"], let goodAppId = env["PARSEAPI_APP_ID"] {
 	let app = try! ParseAPI(appKey, appId: goodAppId)
 	await expectOk("app key good id", { try await app.country("US") }) { $0.country == "US" ? nil : "wrong country" }
-	await expectOk("app key wedge lookup", { try await app.postal("28202", country: "US") }) { $0.city == "Charlotte" ? nil : "wrong city" }
+	await expectOk("app key wedge lookup", { try await app.postal("28202", country: "US") }) { $0.cityName == "Charlotte" ? nil : "wrong city" }
 
 	let noId = try! ParseAPI(appKey, appId: nil, retries: 0)
 	await expectError("app key missing id 403", { try await noId.country("US") }, code: "permission_denied")
