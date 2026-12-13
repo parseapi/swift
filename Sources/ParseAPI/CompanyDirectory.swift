@@ -2,6 +2,7 @@ import Foundation
 
 /// An address with its recorded role; role does not imply mailing validity or headquarters.
 public struct CompanyProfileAddress: Codable, Sendable {
+	public let cityName: String?
 	public let type: String
 	public let street: String?
 	public let city: String?
@@ -188,7 +189,7 @@ public struct CompanyMatch: Codable, Sendable {
 
 /// A directory profile, distinct from national company-number validation.
 public struct CompanyProfile: Codable, Sendable {
-	public let id: String
+	public let company: String?
 	public let name: String
 	public let country: String?
 	public let website: String?
@@ -208,7 +209,7 @@ public struct CompanyProfile: Codable, Sendable {
 	public let incorporated: String?
 	public let addresses: [CompanyProfileAddress]?
 	public let industries: [CompanyProfileIndustry]?
-	public let parent: String?
+	public let parent: CompanyReference?
 	public let description: String?
 	/// Reported asset URL; the client does not fetch or license the asset.
 	public let logo: String?
@@ -221,11 +222,46 @@ public struct CompanyProfile: Codable, Sendable {
 	public let registrations: [CompanyProfileRegistration]?
 	/// Attribution for projected enrichment fields only, not the entire legal profile.
 	public let sources: [CompanyProfileSource]?
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        company = try values.contains(.company)
+            ? values.decodeIfPresent(String.self, forKey: .company)
+            : decoder.legacyRelation(String.self, .id)
+        name = try values.decode(String.self, forKey: .name)
+        country = try values.decodeIfPresent(String.self, forKey: .country)
+        website = try values.decodeIfPresent(String.self, forKey: .website)
+        listings = try values.decode([CompanyProfileListing].self, forKey: .listings)
+        address = try values.decodeIfPresent(CompanyProfileAddress.self, forKey: .address)
+        domains = try values.decodeIfPresent([CompanyProfileDomain].self, forKey: .domains)
+        socialProfiles = try values.decodeIfPresent([CompanySocialProfile].self, forKey: .socialProfiles)
+        phoneNumbers = try values.decodeIfPresent([CompanyPhoneNumber].self, forKey: .phoneNumbers)
+        emailAddresses = try values.decodeIfPresent([CompanyEmailAddress].self, forKey: .emailAddresses)
+        legalName = try values.decodeIfPresent(String.self, forKey: .legalName)
+        aliases = try values.decodeIfPresent([String].self, forKey: .aliases)
+        jurisdiction = try values.decodeIfPresent(CompanyProfileJurisdiction.self, forKey: .jurisdiction)
+        status = try values.decodeIfPresent(String.self, forKey: .status)
+        websites = try values.decodeIfPresent([CompanyProfileWebsite].self, forKey: .websites)
+        identifiers = try values.decodeIfPresent([CompanyProfileIdentifier].self, forKey: .identifiers)
+        incorporated = try values.decodeIfPresent(String.self, forKey: .incorporated)
+        addresses = try values.decodeIfPresent([CompanyProfileAddress].self, forKey: .addresses)
+        industries = try values.decodeIfPresent([CompanyProfileIndustry].self, forKey: .industries)
+        parent = try values.decodeIfPresent(CompanyReference.self, forKey: .parent)
+        description = try values.decodeIfPresent(String.self, forKey: .description)
+        logo = try values.decodeIfPresent(String.self, forKey: .logo)
+        socials = try values.decodeIfPresent([String].self, forKey: .socials)
+        phones = try values.decodeIfPresent([CompanyProfilePhone].self, forKey: .phones)
+        emails = try values.decodeIfPresent([CompanyProfileEmail].self, forKey: .emails)
+        founded = try values.decodeIfPresent(Int.self, forKey: .founded)
+        employees = try values.decodeIfPresent(CompanyProfileEmployees.self, forKey: .employees)
+        registrations = try values.decodeIfPresent([CompanyProfileRegistration].self, forKey: .registrations)
+        sources = try values.decodeIfPresent([CompanyProfileSource].self, forKey: .sources)
+    }
 }
 
 /// A directory search profile with match evidence; a match is not proof of legal identity.
 public struct CompanyCandidate: Codable, Sendable {
-	public let id: String
+	public let company: String?
 	public let name: String
 	public let country: String?
 	public let website: String?
@@ -245,7 +281,7 @@ public struct CompanyCandidate: Codable, Sendable {
 	public let incorporated: String?
 	public let addresses: [CompanyProfileAddress]?
 	public let industries: [CompanyProfileIndustry]?
-	public let parent: String?
+	public let parent: CompanyReference?
 	public let description: String?
 	/// Reported asset URL; the client does not fetch or license the asset.
 	public let logo: String?
@@ -259,6 +295,42 @@ public struct CompanyCandidate: Codable, Sendable {
 	/// Attribution for projected enrichment fields only, not the entire legal profile.
 	public let sources: [CompanyProfileSource]?
 	public let match: CompanyMatch
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        company = try values.contains(.company)
+            ? values.decodeIfPresent(String.self, forKey: .company)
+            : decoder.legacyRelation(String.self, .id)
+        name = try values.decode(String.self, forKey: .name)
+        country = try values.decodeIfPresent(String.self, forKey: .country)
+        website = try values.decodeIfPresent(String.self, forKey: .website)
+        listings = try values.decode([CompanyProfileListing].self, forKey: .listings)
+        address = try values.decodeIfPresent(CompanyProfileAddress.self, forKey: .address)
+        domains = try values.decodeIfPresent([CompanyProfileDomain].self, forKey: .domains)
+        socialProfiles = try values.decodeIfPresent([CompanySocialProfile].self, forKey: .socialProfiles)
+        phoneNumbers = try values.decodeIfPresent([CompanyPhoneNumber].self, forKey: .phoneNumbers)
+        emailAddresses = try values.decodeIfPresent([CompanyEmailAddress].self, forKey: .emailAddresses)
+        legalName = try values.decodeIfPresent(String.self, forKey: .legalName)
+        aliases = try values.decodeIfPresent([String].self, forKey: .aliases)
+        jurisdiction = try values.decodeIfPresent(CompanyProfileJurisdiction.self, forKey: .jurisdiction)
+        status = try values.decodeIfPresent(String.self, forKey: .status)
+        websites = try values.decodeIfPresent([CompanyProfileWebsite].self, forKey: .websites)
+        identifiers = try values.decodeIfPresent([CompanyProfileIdentifier].self, forKey: .identifiers)
+        incorporated = try values.decodeIfPresent(String.self, forKey: .incorporated)
+        addresses = try values.decodeIfPresent([CompanyProfileAddress].self, forKey: .addresses)
+        industries = try values.decodeIfPresent([CompanyProfileIndustry].self, forKey: .industries)
+        parent = try values.decodeIfPresent(CompanyReference.self, forKey: .parent)
+        description = try values.decodeIfPresent(String.self, forKey: .description)
+        logo = try values.decodeIfPresent(String.self, forKey: .logo)
+        socials = try values.decodeIfPresent([String].self, forKey: .socials)
+        phones = try values.decodeIfPresent([CompanyProfilePhone].self, forKey: .phones)
+        emails = try values.decodeIfPresent([CompanyProfileEmail].self, forKey: .emails)
+        founded = try values.decodeIfPresent(Int.self, forKey: .founded)
+        employees = try values.decodeIfPresent(CompanyProfileEmployees.self, forKey: .employees)
+        registrations = try values.decodeIfPresent([CompanyProfileRegistration].self, forKey: .registrations)
+        sources = try values.decodeIfPresent([CompanyProfileSource].self, forKey: .sources)
+        match = try values.decode(CompanyMatch.self, forKey: .match)
+    }
 }
 
 /// One page of company candidates. Reuse next with the same selector, filters and limit.

@@ -30,7 +30,7 @@ private actor ResponseRecorder {
    } else {
     precondition(zones.timezoneDatabaseVersion.isEmpty)
     precondition(metadata.sourceVersion.isEmpty)
-    precondition(time.location?.candidates.first?.id == nil && time.location?.candidates.first?.timezone == nil)
+    precondition(time.location?.candidates.first?.city == nil && time.location?.candidates.first?.timezone == nil)
     precondition(time.location?.source == "")
    }
    print("\(profile): 8 actual-handler payloads decoded; facts, nulls, false and old getters preserved")
@@ -49,7 +49,7 @@ private actor ResponseRecorder {
   _ = try await explicitTimeout.timeZones()
   for request in await calls.all() {
    precondition(request.value(forHTTPHeaderField: "Parse-Response") == nil)
-   precondition(request.value(forHTTPHeaderField: "X-API-Version") == "2.4.0")
+   precondition(request.value(forHTTPHeaderField: "X-API-Version") == "2.5.0")
   }
   print("Existing initializer/call signatures compile; default requests omit response preference")
   let cleanCalls = ResponseRecorder(), clean = try responseBody("clean", "timezones")

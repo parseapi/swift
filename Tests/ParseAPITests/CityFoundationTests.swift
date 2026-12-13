@@ -28,7 +28,7 @@ import Testing
 
 	@Test func otherLookupChoicesFollowTheirErrorCode() async throws {
 		let cases: [(String, KeyPath<LookupMatch, String?>, String)] = [
-			(##"{"code":"ambiguous_company","matches":[{"id":"co_4qjm36kuqrnn","name":"TEEKAY CORP LTD"}]}"##, \.id, "co_4qjm36kuqrnn"),
+			(##"{"code":"ambiguous_company","matches":[{"id":"co_4qjm36kuqrnn","name":"TEEKAY CORP LTD"}]}"##, \.company, "co_4qjm36kuqrnn"),
 			(##"{"code":"ambiguous_state","matches":[{"country":"AR","state":"F","name":"La Rioja","type":null}]}"##, \.state, "F"),
 			(##"{"code":"ambiguous_county","matches":[{"country":"US","state":null,"county":"01129","name":"Washington County"}]}"##, \.county, "01129"),
 			(##"{"code":"ambiguous_emoji","matches":[{"emoji":"#️⃣","name":"Keycap: #"}]}"##, \.emoji, "#️⃣"),
@@ -53,11 +53,11 @@ import Testing
 			_ = try await client.city("Portland")
 			Issue.record("Expected ambiguity")
 		} catch let error as ParseAPIError {
-			let id = try #require(error.matches?.first?.id)
+			let id = try #require(error.matches?.first?.city)
 			let page = try await client.cityNearby(id: id, limit: 1)
 			#expect(page.next == "/city/page")
 		}
-		#expect(stub.requests.map { $0.value(forHTTPHeaderField: "X-API-Version") } == ["2.4.0", "2.4.0"])
+		#expect(stub.requests.map { $0.value(forHTTPHeaderField: "X-API-Version") } == ["2.5.0", "2.5.0"])
 		#expect(stub.requests.last?.url?.path == "/city/id/city_ybw9xzwp7qrq/nearby")
 		#expect(stub.requests.last?.url?.query == "limit=1")
 	}
@@ -71,7 +71,7 @@ import Testing
 		let old = try decoder.decode(City.self, from: Data(core.utf8))
  #expect(old.grain == nil && old.parent == nil)
 		let city = try decoder.decode(City.self, from: Data(rich.utf8))
- #expect(city.grain == "subdivision" && city.parent?.id == "city_333333333333")
+ #expect(city.grain == "subdivision" && city.parent?.city == "city_333333333333")
  #expect(city.parent?.name == nil && city.parent?.nameLocal == "市")
  #expect(city.population == 0 && city.populationObservedOn == "2025-12-31")
  #expect(city.populationBasis == "registered_population")

@@ -43,7 +43,7 @@ import Testing
  #expect(parse.requests[0].httpMethod == "GET")
  #expect(URLComponents(url:parse.requests[0].url!,resolvingAgainstBaseURL:false)?.queryItems?.first(where:{$0.name=="text"})?.value=="x 👍🏿 👍🏿")
  #expect(parse.requests[0].httpBody == nil)
- #expect(parse.requests[0].value(forHTTPHeaderField:"X-API-Version") == "2.4.0")
+ #expect(parse.requests[0].value(forHTTPHeaderField:"X-API-Version") == "2.5.0")
 		let taxonomy = try await makeClient(StubTransport(body:#"{"categories":[{"category":"People & Body","subcategories":["hand-fingers-closed"]}]}"#)).emojiCategories()
  #expect(taxonomy.categories[0].subcategories == ["hand-fingers-closed"])
 	}

@@ -14,7 +14,7 @@ import Testing
    let place = try #require(decoded.location)
    let actual = try JSONSerialization.jsonObject(with: encoder.encode(place)) as! [String: Any]
    for field in ["id", "name", "country", "state", "latitude", "longitude", "status"] {
-    if let want = expected[field] as? NSObject { #expect((actual[field] as? NSObject)?.isEqual(want) == true, Comment(rawValue: "\(row["id"]!):\(field)")) }
+    if let want = expected[field] as? NSObject { #expect((actual[field == "id" ? "city" : field] as? NSObject)?.isEqual(want) == true, Comment(rawValue: "\(row["id"]!):\(field)")) }
    }
    if expected["status"] == nil {
     #expect(actual["input"] == nil && actual["candidates"] == nil && actual["truncated"] == nil)

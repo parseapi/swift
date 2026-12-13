@@ -64,12 +64,12 @@ await expectOk("district", { try await parse.district("37081") }) { $0.name?.con
 var cityId: String? = nil
 await expectOk("city", { try await parse.city("charlotte", country: "US") }) {
 	if $0.name != "Charlotte" { return "wrong city" }
-	if $0.id?.hasPrefix("city_") != true { return "missing id" }
-	cityId = $0.id
+	if $0.city?.hasPrefix("city_") != true { return "missing id" }
+	cityId = $0.city
 	return nil
 }
 if let cityId {
-	await expectOk("cityId", { try await parse.cityId(cityId) }) { $0.id == cityId && $0.name == "Charlotte" ? nil : "id mismatch" }
+	await expectOk("cityId", { try await parse.cityId(cityId) }) { $0.city == cityId && $0.name == "Charlotte" ? nil : "id mismatch" }
 } else {
 	check("cityId", false, "skipped, no id from city")
 }

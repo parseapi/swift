@@ -13,6 +13,7 @@ extension KeyedDecodingContainer {
 }
 
 public struct IPDeep: Codable, Sendable {
+	public let map: String?
 	/// Approximate range location; ASN type is the origin network category.
 	public let stateName: String?
 	public let postal: String?
@@ -40,9 +41,10 @@ public struct IPDeep: Codable, Sendable {
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case stateName, postal, latitude, longitude, timezone, network, asnType, proxy, state, city, registry, datacenter, relay, tor, vpn, provider, county, countyName, censusDivision, censusRegion }
+    private enum CodingKeys: String, CodingKey { case map, stateName, postal, latitude, longitude, timezone, network, asnType, proxy, state, city, registry, datacenter, relay, tor, vpn, provider, county, countyName, censusDivision, censusRegion }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        map = try values.decodeIfPresent(String.self, forKey: .map)
         stateName = try values.decodeIfPresent(String.self, forKey: .stateName)
         postal = try values.decodeIfPresent(String.self, forKey: .postal)
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
@@ -67,6 +69,7 @@ public struct IPDeep: Codable, Sendable {
 }
 
 public struct IP: Codable, Sendable {
+	public let map: String?
 	public let stateName: String?
 	public let postal: String?
 	public let latitude: Double?
@@ -82,6 +85,7 @@ public struct IP: Codable, Sendable {
 	public let asn: UInt32?
 	public let asnName: String?
 	public let state: String?
+	public let cityName: String?
 	public let city: String?
 	public let registry: String?
 	public let datacenter: Bool?
@@ -98,9 +102,10 @@ public struct IP: Codable, Sendable {
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case stateName, postal, latitude, longitude, timezone, network, asnType, proxy, ip, country, countryName, continent, asn, asnName, state, city, registry, datacenter, relay, tor, vpn, provider, county, countyName, censusDivision, censusRegion }
+    private enum CodingKeys: String, CodingKey { case map, stateName, postal, latitude, longitude, timezone, network, asnType, proxy, ip, country, countryName, continent, asn, asnName, state, city, cityName, registry, datacenter, relay, tor, vpn, provider, county, countyName, censusDivision, censusRegion }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        map = try values.decodeIfPresent(String.self, forKey: .map)
         stateName = try values.decodeIfPresent(String.self, forKey: .stateName)
         postal = try values.decodeIfPresent(String.self, forKey: .postal)
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
@@ -123,6 +128,7 @@ public struct IP: Codable, Sendable {
         }
         asnName = try values.decodeIfPresent(String.self, forKey: .asnName)
         state = try values.decodeIfPresent(String.self, forKey: .state)
+        cityName = try values.decodeIfPresent(String.self, forKey: .cityName)
         city = try values.decodeIfPresent(String.self, forKey: .city)
         registry = try values.decodeIfPresent(String.self, forKey: .registry)
         datacenter = try values.decodeIfPresent(Bool.self, forKey: .datacenter)
@@ -175,19 +181,22 @@ public struct ContinentCountries: Codable, Sendable {
 }
 
 public struct CountryCapital: Codable, Sendable {
+	public let city: String?
  public let name:String?
  public let latitude:Double?
  public let longitude:Double?
- private enum CodingKeys:String,CodingKey {case name,latitude,longitude,lat,lon}
- init(name:String?,latitude:Double?,longitude:Double?) {self.name=name;self.latitude=latitude;self.longitude=longitude}
+ private enum CodingKeys:String,CodingKey {case city, name,latitude,longitude,lat,lon}
+ init(name:String?,latitude:Double?,longitude:Double?) {self.city=nil;self.name=name;self.latitude=latitude;self.longitude=longitude}
  public init(from decoder:any Decoder)throws {
   let values=try decoder.container(keyedBy:CodingKeys.self)
+  city=try values.decodeIfPresent(String.self,forKey:.city)
   name=try values.decodeIfPresent(String.self,forKey:.name)
   latitude=try values.decodeIfPresent(Double.self,forKey:values.contains(.latitude) ? .latitude : .lat)
   longitude=try values.decodeIfPresent(Double.self,forKey:values.contains(.longitude) ? .longitude : .lon)
  }
  public func encode(to encoder:any Encoder)throws {
   var values=encoder.container(keyedBy:CodingKeys.self)
+  try values.encodeIfPresent(city,forKey:.city)
   try values.encode(name,forKey:.name);try values.encode(latitude,forKey:.latitude);try values.encode(longitude,forKey:.longitude)
  }
 }
@@ -418,19 +427,22 @@ public struct CountryStates: Codable, Sendable {
 }
 
 public struct StateCapital: Codable, Sendable {
+	public let city: String?
  public let name:String?
  public let latitude:Double?
  public let longitude:Double?
- private enum CodingKeys:String,CodingKey {case name,latitude,longitude,lat,lon}
- init(name:String?,latitude:Double?,longitude:Double?) {self.name=name;self.latitude=latitude;self.longitude=longitude}
+ private enum CodingKeys:String,CodingKey {case city, name,latitude,longitude,lat,lon}
+ init(name:String?,latitude:Double?,longitude:Double?) {self.city=nil;self.name=name;self.latitude=latitude;self.longitude=longitude}
  public init(from decoder:any Decoder)throws {
   let values=try decoder.container(keyedBy:CodingKeys.self)
+  city=try values.decodeIfPresent(String.self,forKey:.city)
   name=try values.decodeIfPresent(String.self,forKey:.name)
   latitude=try values.decodeIfPresent(Double.self,forKey:values.contains(.latitude) ? .latitude : .lat)
   longitude=try values.decodeIfPresent(Double.self,forKey:values.contains(.longitude) ? .longitude : .lon)
  }
  public func encode(to encoder:any Encoder)throws {
   var values=encoder.container(keyedBy:CodingKeys.self)
+  try values.encodeIfPresent(city,forKey:.city)
   try values.encode(name,forKey:.name);try values.encode(latitude,forKey:.latitude);try values.encode(longitude,forKey:.longitude)
  }
 }
@@ -557,7 +569,7 @@ public struct County: Codable, Sendable {
 	public let area: Double?
 	public let landArea: Double?
 	public let waterArea: Double?
-	public let seat: String?
+	public let seat: CountySeat?
 	public let propertyTax: PropertyTax?
 
     /// Legacy source spelling. The encoded response uses only county.
@@ -580,12 +592,13 @@ public struct County: Codable, Sendable {
         area = try values.decodeIfPresent(Double.self, forKey: .area)
         landArea = try values.decodeIfPresent(Double.self, forKey: .landArea)
         waterArea = try values.decodeIfPresent(Double.self, forKey: .waterArea)
-        seat = try values.decodeIfPresent(String.self, forKey: .seat)
+        seat = try values.decodeIfPresent(CountySeat.self, forKey: .seat)
         propertyTax = try values.decodeIfPresent(PropertyTax.self, forKey: .propertyTax)
     }
 }
 
 public struct City: Codable, Sendable {
+	public let map: String?
     public let nameRomanized: String?
     public let romanizationLanguage: String?
 	public let match: CityMatch?
@@ -601,7 +614,7 @@ public struct City: Codable, Sendable {
 	public let latitude: Double?
 	public let longitude: Double?
 	public let timezone: String?
-	public let id: String?
+	public let city: String?
 
 	/// Present only when hierarchy was requested; nil also represents unreviewed grain.
 	public let grain: String?
@@ -621,9 +634,10 @@ public struct City: Codable, Sendable {
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case nameRomanized, romanizationLanguage, match, name, nameLocal, type, state, stateName, county, countyName, country, countryName, latitude, longitude, timezone, id, grain, level, parent, capitalOf, elevation, elevationFt, population, populationObservedOn, populationBasis, area, landArea, waterArea }
+    private enum CodingKeys: String, CodingKey { case map, nameRomanized, romanizationLanguage, match, name, nameLocal, type, state, stateName, county, countyName, country, countryName, latitude, longitude, timezone, city, grain, level, parent, capitalOf, elevation, elevationFt, population, populationObservedOn, populationBasis, area, landArea, waterArea }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        map = try values.decodeIfPresent(String.self, forKey: .map)
         nameRomanized = try values.decodeIfPresent(String.self, forKey: .nameRomanized)
         romanizationLanguage = try values.decodeIfPresent(String.self, forKey: .romanizationLanguage)
         match = try values.decodeIfPresent(CityMatch.self, forKey: .match)
@@ -639,7 +653,9 @@ public struct City: Codable, Sendable {
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
         longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
         timezone = try values.decodeIfPresent(String.self, forKey: .timezone)
-        id = try values.decodeIfPresent(String.self, forKey: .id)
+        city = try values.contains(.city)
+            ? values.decodeIfPresent(String.self, forKey: .city)
+            : decoder.legacyRelation(String.self, .id)
         grain = try values.decodeIfPresent(String.self, forKey: .grain)
         level = try values.decodeIfPresent(String.self, forKey: .level)
         parent = try values.decodeIfPresent(CityParent.self, forKey: .parent)
@@ -658,6 +674,7 @@ public struct City: Codable, Sendable {
 
 /// Nearest-city lookups add the distance from the query point.
 public struct CityNearest: Codable, Sendable {
+	public let map: String?
 	public let level: String?
     public let nameRomanized: String?
     public let romanizationLanguage: String?
@@ -673,7 +690,7 @@ public struct CityNearest: Codable, Sendable {
 	public let latitude: Double?
 	public let longitude: Double?
 	public let timezone: String?
-	public let id: String?
+	public let city: String?
 	public let distance: Double
 	public let distanceMi: Double
 
@@ -694,9 +711,10 @@ public struct CityNearest: Codable, Sendable {
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case nameRomanized, romanizationLanguage, name, nameLocal, type, state, stateName, county, countyName, country, countryName, latitude, longitude, timezone, id, distance, distanceMi, level, grain, parent, capitalOf, elevation, elevationFt, population, populationObservedOn, populationBasis, area, landArea, waterArea }
+    private enum CodingKeys: String, CodingKey { case map, nameRomanized, romanizationLanguage, name, nameLocal, type, state, stateName, county, countyName, country, countryName, latitude, longitude, timezone, city, distance, distanceMi, level, grain, parent, capitalOf, elevation, elevationFt, population, populationObservedOn, populationBasis, area, landArea, waterArea }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        map = try values.decodeIfPresent(String.self, forKey: .map)
         nameRomanized = try values.decodeIfPresent(String.self, forKey: .nameRomanized)
         romanizationLanguage = try values.decodeIfPresent(String.self, forKey: .romanizationLanguage)
         name = try values.decodeIfPresent(String.self, forKey: .name)
@@ -711,7 +729,9 @@ public struct CityNearest: Codable, Sendable {
         latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
         longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
         timezone = try values.decodeIfPresent(String.self, forKey: .timezone)
-        id = try values.decodeIfPresent(String.self, forKey: .id)
+        city = try values.contains(.city)
+            ? values.decodeIfPresent(String.self, forKey: .city)
+            : decoder.legacyRelation(String.self, .id)
         distance = try values.decode(Double.self, forKey: .distance)
         distanceMi = try values.decode(Double.self, forKey: .distanceMi)
         level = try values.decodeIfPresent(String.self, forKey: .level)
@@ -745,6 +765,7 @@ public struct CitySearch: Codable, Sendable {
 }
 
 public struct CityNearby: Codable, Sendable {
+	public let cityName: String?
 	public let next: String?
 	public let city: String?
 	public let state: String?
@@ -768,17 +789,20 @@ public struct PostalMetro: Codable, Sendable {
 	public let sharePercent: Double?
 }
 
-/// A supported Australian postcode suburb choice, independent of the scalar city.
+/// A supported postal locality choice, independent of the scalar city.
 public struct PostalLocality: Codable, Sendable {
-	public let city: String
+	public let city: String?
+	public let cityName: String?
 	public let state: String
 	public let stateName: String
 }
 
 public struct Postal: Codable, Sendable {
+	public let map: String?
 	public let postal: String
 	public let city: String?
-	public let cityLocal: String?
+	public let cityName: String?
+	public let cityNameLocal: String?
 	/// Nil is unknown. An empty list has no eligible choices. One choice does not imply city.
 	public let localities: [PostalLocality]?
 	public let county: String?
@@ -814,12 +838,14 @@ public struct Postal: Codable, Sendable {
     public var districtName: String? { countyName }
     /// Legacy source spelling. The encoded response uses only countyNameLocal.
     public var districtNameLocal: String? { countyNameLocal }
-    private enum CodingKeys: String, CodingKey { case postal, city, cityLocal, localities, county, countyName, countyNameLocal, state, stateName, stateNameLocal, country, countryName, latitude, longitude, timezone, type, elevation, elevationFt, population, area, landArea, waterArea, currency, neighbors, metros, propertyTax, tax }
+    private enum CodingKeys: String, CodingKey { case map, postal, city, cityName, cityNameLocal, localities, county, countyName, countyNameLocal, state, stateName, stateNameLocal, country, countryName, latitude, longitude, timezone, type, elevation, elevationFt, population, area, landArea, waterArea, currency, neighbors, metros, propertyTax, tax }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        map = try values.decodeIfPresent(String.self, forKey: .map)
         postal = try values.decode(String.self, forKey: .postal)
         city = try values.decodeIfPresent(String.self, forKey: .city)
-        cityLocal = try values.decodeIfPresent(String.self, forKey: .cityLocal)
+        cityName = try values.decodeIfPresent(String.self, forKey: .cityName)
+        cityNameLocal = try values.decodeIfPresent(String.self, forKey: .cityNameLocal)
         localities = try values.decodeIfPresent([PostalLocality].self, forKey: .localities)
         county = try decodeCountyWire(String.self, from: decoder, canonical: "county", legacy: "district")
         countyName = try decodeCountyWire(String.self, from: decoder, canonical: "countyName", legacy: "districtName")
@@ -848,8 +874,10 @@ public struct Postal: Codable, Sendable {
 }
 
 public struct PostalNearbyItem: Codable, Sendable {
+	public let map: String?
 	public let postal: String
 	public let city: String?
+	public let cityName: String?
 	public let state: String?
 	public let country: String
 	public let distance: Double
@@ -869,6 +897,7 @@ public struct PostalNearby: Codable, Sendable {
 public struct PostalDistanceEnd: Codable, Sendable {
 	public let postal: String
 	public let city: String?
+	public let cityName: String?
 	public let metros: [PostalMetro]?
 }
 
@@ -995,6 +1024,7 @@ public struct Phone: Codable, Sendable {
 }
 
 public struct Carrier: Codable, Sendable {
+	public let cityName: String?
 	public let phone: String?
 	public let valid: Bool
 	public let country: String?
@@ -1190,6 +1220,7 @@ public struct MX: Codable, Sendable {
 }
 
 public struct UseragentClient: Codable, Sendable {
+	public let icon: String?
 	public let name: String?
 	public let type: String?
 	public let version: String?
@@ -1201,6 +1232,8 @@ public struct UseragentClient: Codable, Sendable {
 }
 
 public struct UseragentDeviceDeep: Codable, Sendable {
+	public let brandIcon: String?
+	public let icon: String?
 	public let architecture: String?
 	public let type: String?
 	public let brand: String?
@@ -1210,6 +1243,7 @@ public struct UseragentDeviceDeep: Codable, Sendable {
 }
 
 public struct UseragentOSDeep: Codable, Sendable {
+	public let icon: String?
 	public let name: String?
 	public let version: String?
 	public let platform: String?
@@ -1228,6 +1262,7 @@ public struct UseragentBrowserDeep: Codable, Sendable {
 }
 
 public struct UseragentEngineDeep: Codable, Sendable {
+	public let icon: String?
 	public let name: String?
 	public let version: String?
 }
@@ -1501,14 +1536,26 @@ public struct PointElectoral: Codable, Sendable {
 }
 
 public struct PointDeep: Codable, Sendable {
+	public let nearest: PointCity?
 	public let elevation: Double?
 	public let elevationFt: Double?
 	public let resolution: Double?
-	public let city: PointCity?
 	public let electoral: PointElectoral?
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        nearest = try values.contains(.nearest)
+            ? values.decodeIfPresent(PointCity.self, forKey: .nearest)
+            : decoder.legacyRelation(PointCity.self, .city)
+        elevation = try values.decodeIfPresent(Double.self, forKey: .elevation)
+        elevationFt = try values.decodeIfPresent(Double.self, forKey: .elevationFt)
+        resolution = try values.decodeIfPresent(Double.self, forKey: .resolution)
+        electoral = try values.decodeIfPresent(PointElectoral.self, forKey: .electoral)
+    }
 }
 
 public struct Point: Codable, Sendable {
+	public let nearest: PointCity?
 	public let latitude: Double
 	public let longitude: Double
 	public let country: String?
@@ -1522,16 +1569,18 @@ public struct Point: Codable, Sendable {
 	public let elevation: Double?
 	public let elevationFt: Double?
 	public let resolution: Double?
-	public let city: PointCity?
 	public let electoral: PointElectoral?
 
     /// Legacy source spelling. The encoded response uses only county.
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case latitude, longitude, country, countryName, state, stateName, county, countyName, timezone, elevation, elevationFt, resolution, city, electoral }
+    private enum CodingKeys: String, CodingKey { case nearest, latitude, longitude, country, countryName, state, stateName, county, countyName, timezone, elevation, elevationFt, resolution, electoral }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        nearest = try values.contains(.nearest)
+            ? values.decodeIfPresent(PointCity.self, forKey: .nearest)
+            : decoder.legacyRelation(PointCity.self, .city)
         latitude = try values.decode(Double.self, forKey: .latitude)
         longitude = try values.decode(Double.self, forKey: .longitude)
         country = try values.decodeIfPresent(String.self, forKey: .country)
@@ -1544,7 +1593,6 @@ public struct Point: Codable, Sendable {
         elevation = try values.decodeIfPresent(Double.self, forKey: .elevation)
         elevationFt = try values.decodeIfPresent(Double.self, forKey: .elevationFt)
         resolution = try values.decodeIfPresent(Double.self, forKey: .resolution)
-        city = try values.decodeIfPresent(PointCity.self, forKey: .city)
         electoral = try values.decodeIfPresent(PointElectoral.self, forKey: .electoral)
     }
 }
@@ -1756,6 +1804,7 @@ public struct WeatherAir: Codable, Sendable {
 }
 
 public struct Address: Codable, Sendable {
+	public let cityName: String?
 	public let address: String?
 	public let valid: Bool
 	public let registered: Bool?
@@ -1778,9 +1827,10 @@ public struct Address: Codable, Sendable {
     public var district: String? { county }
     /// Legacy source spelling. The encoded response uses only countyName.
     public var districtName: String? { countyName }
-    private enum CodingKeys: String, CodingKey { case address, valid, registered, number, street, unit, city, county, countyName, state, stateName, postal, country, countryName, latitude, longitude, electoral }
+    private enum CodingKeys: String, CodingKey { case cityName, address, valid, registered, number, street, unit, city, county, countyName, state, stateName, postal, country, countryName, latitude, longitude, electoral }
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
+        cityName = try values.decodeIfPresent(String.self, forKey: .cityName)
         address = try values.decodeIfPresent(String.self, forKey: .address)
         valid = try values.decode(Bool.self, forKey: .valid)
         registered = try values.decodeIfPresent(Bool.self, forKey: .registered)
@@ -1803,6 +1853,7 @@ public struct Address: Codable, Sendable {
 }
 
 public struct AddressSuggestion: Codable, Sendable {
+	public let cityName: String?
 	public let address: String
 	public let number: String?
 	public let street: String?
@@ -1815,6 +1866,7 @@ public struct AddressSuggestion: Codable, Sendable {
 }
 
 public struct AddressSearch: Codable, Sendable {
+	public let cityName: String?
 	public let q: String
 	public let postal: String?
 	public let city: String?
@@ -2126,7 +2178,7 @@ public struct CountyDeep: Codable, Sendable {
 	public let area: Double?
 	public let landArea: Double?
 	public let waterArea: Double?
-	public let seat: String?
+	public let seat: CountySeat?
 	/// Median annual property tax payable on owner-occupied homes in this statistical area. Null when unsupported, missing or censored.
 	public let propertyTax: PropertyTax?
 
@@ -2296,6 +2348,7 @@ public struct DateInfoDeep: Codable, Sendable {
 
 
 public struct PointCity: Codable, Sendable {
+	public let city: String?
 	public let name: String
 	public let nameLocal: String?
 	public let type: String?
@@ -2305,9 +2358,26 @@ public struct PointCity: Codable, Sendable {
 	public let countryName: String?
 	public let latitude: Double?
 	public let longitude: Double?
-	public let id: String?
 	public let distance: Double
 	public let distanceMi: Double
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        city = try values.contains(.city)
+            ? values.decodeIfPresent(String.self, forKey: .city)
+            : decoder.legacyRelation(String.self, .id)
+        name = try values.decode(String.self, forKey: .name)
+        nameLocal = try values.decodeIfPresent(String.self, forKey: .nameLocal)
+        type = try values.decodeIfPresent(String.self, forKey: .type)
+        state = try values.decodeIfPresent(String.self, forKey: .state)
+        stateName = try values.decodeIfPresent(String.self, forKey: .stateName)
+        country = try values.decode(String.self, forKey: .country)
+        countryName = try values.decodeIfPresent(String.self, forKey: .countryName)
+        latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
+        longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
+        distance = try values.decode(Double.self, forKey: .distance)
+        distanceMi = try values.decode(Double.self, forKey: .distanceMi)
+    }
 }
 
 
@@ -2421,36 +2491,51 @@ public struct TimeLocationInput: Codable, Sendable {
 	public let value: String
 }
 public struct TimeLocationCandidate: Codable, Sendable {
-	public let id: String?
+	public let city: String?
 	public let name: String?
 	public let country: String?
 	public let state: String?
 	public let timezone: String?
 	public let latitude: Double?
 	public let longitude: Double?
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        city = try values.contains(.city)
+            ? values.decodeIfPresent(String.self, forKey: .city)
+            : decoder.legacyRelation(String.self, .id)
+        name = try values.decodeIfPresent(String.self, forKey: .name)
+        country = try values.decodeIfPresent(String.self, forKey: .country)
+        state = try values.decodeIfPresent(String.self, forKey: .state)
+        timezone = try values.decodeIfPresent(String.self, forKey: .timezone)
+        latitude = try values.decodeIfPresent(Double.self, forKey: .latitude)
+        longitude = try values.decodeIfPresent(Double.self, forKey: .longitude)
+    }
 }
 public struct TimeLocation: Codable, Sendable {
+	public let city: String?
 	public let input: TimeLocationInput?
 	public let status: String?
 	public let candidates: [TimeLocationCandidate]
 	public let truncated: Bool
 	public let source: String
-	public let id: String?
 	public let name: String?
 	public let country: String?
 	public let state: String?
 	public let latitude: Double?
 	public let longitude: Double?
 
-	private enum CodingKeys: String, CodingKey { case input, status, candidates, truncated, source, id, name, country, state, latitude, longitude }
+	private enum CodingKeys: String, CodingKey { case city, input, status, candidates, truncated, source, name, country, state, latitude, longitude }
 	public init(from decoder: any Decoder) throws {
 		let values = try decoder.container(keyedBy: CodingKeys.self)
+        city = try values.contains(.city)
+            ? values.decodeIfPresent(String.self, forKey: .city)
+            : decoder.legacyRelation(String.self, .id)
 		input = try values.decodeIfPresent(TimeLocationInput.self, forKey: .input)
 		status = try values.decodeIfPresent(String.self, forKey: .status)
 		candidates = try values.decodeIfPresent([TimeLocationCandidate].self, forKey: .candidates) ?? []
 		truncated = try values.decodeIfPresent(Bool.self, forKey: .truncated) ?? false
 		source = values.contains(.source) ? try values.decode(String.self, forKey: .source) : ""
-		id = try values.decodeIfPresent(String.self, forKey: .id)
 		name = try values.decodeIfPresent(String.self, forKey: .name)
 		country = try values.decodeIfPresent(String.self, forKey: .country)
 		state = try values.decodeIfPresent(String.self, forKey: .state)
@@ -2459,6 +2544,7 @@ public struct TimeLocation: Codable, Sendable {
 	}
 	public func encode(to encoder: any Encoder) throws {
 		var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encodeIfPresent(city, forKey: .city)
 		try values.encodeIfPresent(input, forKey: .input)
 		try values.encodeIfPresent(status, forKey: .status)
 		if status != nil {
@@ -2466,7 +2552,6 @@ public struct TimeLocation: Codable, Sendable {
 			try values.encode(truncated, forKey: .truncated)
 		}
 		if !source.isEmpty { try values.encode(source, forKey: .source) }
-		try values.encodeIfPresent(id, forKey: .id)
 		try values.encodeIfPresent(name, forKey: .name)
 		try values.encodeIfPresent(country, forKey: .country)
 		try values.encodeIfPresent(state, forKey: .state)
@@ -2785,13 +2870,27 @@ public struct CityCollectionOptions: Sendable {
 
 public struct CityParent: Codable, Sendable {
 	public let level: String?
-	public let id: String
+	public let city: String?
 	public let name: String?
 	public let nameLocal: String?
 	public let country: String
 	public let state: String?
 	public let type: String?
 	public let grain: String?
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        level = try values.decodeIfPresent(String.self, forKey: .level)
+        city = try values.contains(.city)
+            ? values.decodeIfPresent(String.self, forKey: .city)
+            : decoder.legacyRelation(String.self, .id)
+        name = try values.decodeIfPresent(String.self, forKey: .name)
+        nameLocal = try values.decodeIfPresent(String.self, forKey: .nameLocal)
+        country = try values.decode(String.self, forKey: .country)
+        state = try values.decodeIfPresent(String.self, forKey: .state)
+        type = try values.decodeIfPresent(String.self, forKey: .type)
+        grain = try values.decodeIfPresent(String.self, forKey: .grain)
+    }
 }
 
 public struct CityList: Codable, Sendable {
@@ -2863,3 +2962,35 @@ public typealias DistrictDeep = CountyDeep
 
 /// Legacy type spelling; use StateCountyDeep.
 public typealias StateDistrictDeep = StateCountyDeep
+
+public struct CityReference: Codable, Sendable {
+    public let city: String
+}
+public struct CompanyReference: Codable, Sendable {
+    public let company: String
+    public init(from decoder: Decoder) throws {
+        if let text = try? decoder.singleValueContainer().decode(String.self) { company = text }
+        else { company = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .company) }
+    }
+}
+public struct CountySeat: Codable, Sendable {
+    public let city: String?
+    public let name: String
+    public init(from decoder: Decoder) throws {
+        if let text = try? decoder.singleValueContainer().decode(String.self) { name = text; city = nil }
+        else {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            city = try values.decodeIfPresent(String.self, forKey: .city)
+            name = try values.decode(String.self, forKey: .name)
+        }
+    }
+}
+
+// Historical keys stay out of public properties and encoded results.
+enum LegacyRelationKey: String, CodingKey { case id, city, cityId, parentId }
+
+extension Decoder {
+    func legacyRelation<T: Decodable>(_ type: T.Type, _ key: LegacyRelationKey) throws -> T? {
+        try container(keyedBy: LegacyRelationKey.self).decodeIfPresent(type, forKey: key)
+    }
+}

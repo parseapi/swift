@@ -8,7 +8,7 @@ import Testing
  #expect(county.county=="08031" && county.district=="08031" && county.population==0)
  #expect(stub.requests.count==1)
  #expect(stub.requests[0].url!.absoluteString.hasSuffix("/county/Denver%20County?country=US&state=CO"))
- #expect(stub.requests[0].value(forHTTPHeaderField:"X-API-Version")=="2.4.0")
+ #expect(stub.requests[0].value(forHTTPHeaderField:"X-API-Version")=="2.5.0")
  let listStub=StubTransport(body: #"{"state":"CO","country":"US","counties":[{"county":"08031","name":"Denver County","population":0}]}"#)
  let list=try await makeClient(listStub).stateCounties("CO",country:"US")
  #expect(list.counties.first?.county=="08031" && list.districts.first?.district=="08031")

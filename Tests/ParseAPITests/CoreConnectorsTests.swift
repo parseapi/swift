@@ -10,10 +10,10 @@ import Testing
  let l=try read(Language.self,"language");#expect(l.iso3=="eng"&&l.countries==["GB","US"])
  let u=try read(Currency.self,"currency");#expect(u.countries==["US"])
  let p=try read(Postal.self,"postal");#expect(p.currency=="USD"&&p.postal=="00501")
- let point=try read(Point.self,"point");#expect(point.city?.id=="city_7aj899nvwyku")
+ let point=try read(Point.self,"point");#expect(point.nearest?.city=="city_7aj899nvwyku")
  #expect(p.country=="US"&&p.neighbors==["00544"]&&p.currency != nil)
  var oldPoint=objects["point"] as! [String:Any];oldPoint["city_id"]="unpublished-alias"
- #expect(try decoder.decode(Point.self,from:JSONSerialization.data(withJSONObject:oldPoint)).city?.id=="city_7aj899nvwyku")
+ #expect(try decoder.decode(Point.self,from:JSONSerialization.data(withJSONObject:oldPoint)).nearest?.city=="city_7aj899nvwyku")
  var oldPostal=objects["postal"] as! [String:Any];oldPostal.removeValue(forKey:"neighbors")
  #expect(try decoder.decode(PostalDeep.self,from:JSONSerialization.data(withJSONObject:oldPostal)).neighbors==nil)
  oldPostal["neighbors"]=NSNull();#expect(try decoder.decode(PostalDeep.self,from:JSONSerialization.data(withJSONObject:oldPostal)).neighbors==nil)

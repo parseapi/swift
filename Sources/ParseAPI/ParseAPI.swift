@@ -38,7 +38,8 @@ public struct TimeZonesOptions: Sendable {
 
 /// Public identity fields of an exact lookup choice.
 public struct LookupMatch: Decodable, Sendable {
-	public let id: String?
+	public let company: String?
+	public let city: String?
 	public let name: String?
 	public let nameLocal: String?
 	public let country: String?
@@ -96,9 +97,9 @@ final class ParseAPIRedirectDelegate: NSObject, URLSessionTaskDelegate {
 ///     let parse = try ParseAPI("parse_app_...")
 ///     let ip = try await parse.ip("8.8.8.8")
 public final class ParseAPI: Sendable {
-	static let version = "1.15.0"
+	static let version = "1.16.0"
 	// The response types' wire contract. Changes require a reviewed major SDK release.
-	private static let apiVersion = "2.4.0"
+	private static let apiVersion = "2.5.0"
 	private static let retryStatus: Set<Int> = [429, 500, 502, 503, 504]
 	private static let retryAfterCapSeconds: Double = 5
 
@@ -893,7 +894,11 @@ public final class ParseAPI: Sendable {
 	}
 
 	/// One date. A covered date that is not a holiday answers holiday nil.
-	public func holidayDate(_ country: String, _ date: String) async throws -> HolidayDate {
+	public func holidayMonth(_ country: String, _ month: String) async throws -> HolidayYear {
+        try await get("/holiday/\(enc(country))/\(enc(month))")
+    }
+
+    public func holidayDate(_ country: String, _ date: String) async throws -> HolidayDate {
 		try await get("/holiday/\(enc(country))/\(enc(date))")
 	}
 
@@ -1060,7 +1065,71 @@ public final class ParseAPI: Sendable {
 		deep ? [("deep", "true")] : []
 	}
 
-	private func get<T: Decodable>(_ path: String, query parameters: [(String, String?)] = [], userAgent: String? = nil, body: Data? = nil) async throws -> T {
+	public func continents() async throws -> [String: JSONValue] {
+		try await get("/continent")
+	}
+
+	public func countries() async throws -> [String: JSONValue] {
+		try await get("/country")
+	}
+
+	public func account() async throws -> [String: JSONValue] {
+		try await get("/account")
+	}
+
+	public func companyDomain(_ domain: String) async throws -> CompanyProfile {
+		try await get("/company/domain/\(enc(domain))")
+	}
+
+	public func companyTicker(_ ticker: String, exchange: String? = nil) async throws -> CompanyProfile {
+		try await get("/company/ticker/\(enc(ticker))", query: [("exchange", exchange)])
+	}
+
+	public func companyCik(_ cik: String) async throws -> CompanyProfile {
+		try await get("/company/cik/\(enc(cik))")
+	}
+
+	public func languageDetect(_ text: String) async throws -> [String: JSONValue] {
+		try await get("/language/detect", query: [("text", text)])
+	}
+
+	public func holidayCalendar(_ country: String, year: Int, region: String? = nil) async throws -> [String: JSONValue] {
+		try await get("/holiday/\(enc(country))/calendar", query: [("year", String(year)), ("region", region)])
+	}
+
+	public func holidayRange(_ country: String, fromDate: String, toDate: String, region: String? = nil) async throws -> [String: JSONValue] {
+		try await get("/holiday/\(enc(country))/range", query: [("from", fromDate), ("to", toDate), ("region", region)])
+	}
+
+	public func holidayWorkdays(_ country: String, fromDate: String, toDate: String, weekend: String, region: String? = nil) async throws -> [String: JSONValue] {
+		try await get("/holiday/\(enc(country))/workdays", query: [("from", fromDate), ("to", toDate), ("weekend", weekend), ("region", region)])
+	}
+
+	public func holidayBusinessDate(_ country: String, startDate: String, businessDays: Int, weekend: String, region: String? = nil) async throws -> [String: JSONValue] {
+		try await get("/holiday/\(enc(country))/business-date", query: [("start_date", startDate), ("business_days", String(businessDays)), ("weekend", weekend), ("region", region)])
+	}
+
+	public func preflight(_ input: [String: JSONValue]) async throws -> [String: JSONValue] {
+		try await get("/agent/preflight", body: JSONEncoder().encode(input))
+	}
+
+	public func taskCreate(_ input: [String: JSONValue], requestId: String) async throws -> [String: JSONValue] {
+		try await get("/agent/task", body: JSONEncoder().encode(input), requestId: requestId)
+	}
+
+	public func taskGet(_ id: String) async throws -> [String: JSONValue] {
+		try await get("/agent/task/\(enc(id))")
+	}
+
+	public func taskCancel(_ id: String) async throws -> [String: JSONValue] {
+		try await get("/agent/task/\(enc(id))/cancel", body: Data("{}".utf8))
+	}
+
+	public func taskLookup(_ id: String, input: [String: JSONValue], requestId: String) async throws -> [String: JSONValue] {
+		try await get("/agent/task/\(enc(id))/lookup", body: JSONEncoder().encode(input), requestId: requestId)
+	}
+
+	private func get<T: Decodable>(_ path: String, query parameters: [(String, String?)] = [], userAgent: String? = nil, body: Data? = nil, requestId: String? = nil) async throws -> T {
 		let query = parameters.filter { !["deep", "details", "page"].contains($0.0) }
 		var requestBody = body
 		var url = baseURL + path
@@ -1070,7 +1139,7 @@ public final class ParseAPI: Sendable {
 		if !pairs.isEmpty {
 			url += "?" + pairs.joined(separator: "&")
 		}
-		if requestBody == nil, ["/email/verify", "/emoji/parse", "/emoji/convert", "/useragent"].contains(path), url.utf8.count > 8000 {
+		if requestBody == nil, ["/language/detect", "/email/verify", "/emoji/parse", "/emoji/convert", "/useragent"].contains(path), url.utf8.count > 8000 {
 			let field = ["/email/verify": "email", "/useragent": "ua"][path] ?? "text"
 			if let value = query.first(where: { $0.0 == field })?.1 {
 				requestBody = try JSONSerialization.data(withJSONObject: [field: value])
@@ -1085,7 +1154,7 @@ public final class ParseAPI: Sendable {
 		let product = path.split(separator: "/").first.map(String.init) ?? ""
 		let metered = path == "/email/verify" || ["carrier", "caller", "hlr", "litigator", "reassigned"].contains(product) ||
 			(["email", "vat", "address"].contains(product) && parameters.contains { $0.0 == "deep" && $0.1 == "true" })
-		let retryLimit = retries ?? (metered ? 0 : 2)
+		let retryLimit = path.hasPrefix("/agent/task") ? 0 : retries ?? (metered ? 0 : 2)
 		var attempt = 0
 		while true {
 			try Task.checkCancellation()
@@ -1096,6 +1165,7 @@ public final class ParseAPI: Sendable {
 				request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 			}
 			request.timeoutInterval = !timeoutConfigured && path.hasPrefix("/stack/") ? 35 : timeout
+			request.setValue(requestId, forHTTPHeaderField: "Idempotency-Key")
 			request.setValue(key, forHTTPHeaderField: "X-API-Key")
 			request.setValue(Self.apiVersion, forHTTPHeaderField: "X-API-Version")
 			request.setValue(userAgent ?? "parseapi-swift/\(Self.version)", forHTTPHeaderField: "User-Agent")
@@ -1182,18 +1252,20 @@ public final class ParseAPI: Sendable {
 		return rows.prefix(limit).compactMap { item in
 			guard let row = item as? [String: Any] else { return nil }
 			if code == "ambiguous_city" {
-				guard let id = row["id"] as? String, id.range(of: #"^city_[23456789abcdefghjkmnpqrstuvwxyz]{12}$"#, options: .regularExpression) != nil,
+				guard let id = (row["city"] ?? row["id"]) as? String, id.range(of: #"^city_[23456789abcdefghjkmnpqrstuvwxyz]{12}$"#, options: .regularExpression) != nil,
 					  row["object"] == nil || row["object"] as? String == "city" else { return nil }
 			}
 			var choice = [String: Any]()
-			for key in fields {
-				if code == "ambiguous_city" && key != "id" {
+			for field in fields {
+				let key = code == "ambiguous_company" && field == "id" && row["company"] != nil ? "company" : code == "ambiguous_city" && field == "id" && row["city"] != nil ? "city" : field
+				if code == "ambiguous_city" && field != "id" {
 					if let value = row[key] as? String, value.count <= 255 { choice[key] = value }
 					continue
 				}
 				let nullable = (code == "ambiguous_state" && key == "type") || (code == "ambiguous_county" && key == "state")
 				guard row[key] is String || (nullable && row[key] is NSNull) else { return nil }
-				choice[key] = row[key]
+				let target = key == "id" ? (code == "ambiguous_company" ? "company" : "city") : key
+				choice[target] = row[key]
 			}
 			guard let data = try? JSONSerialization.data(withJSONObject: choice) else { return nil }
 			let decoder = JSONDecoder()
@@ -1231,4 +1303,32 @@ extension CharacterSet {
 	static let parseAPIUnreserved = CharacterSet(
 		charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
 	)
+}
+
+
+/// A lossless JSON tree for variable task inputs, receipts and calendar evidence.
+public enum JSONValue: Codable, Sendable, Equatable {
+    case null, bool(Bool), string(String), number(Decimal), array([JSONValue]), object([String: JSONValue])
+
+    public init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer()
+        if value.decodeNil() { self = .null }
+        else if let b = try? value.decode(Bool.self) { self = .bool(b) }
+        else if let s = try? value.decode(String.self) { self = .string(s) }
+        else if let n = try? value.decode(Decimal.self) { self = .number(n) }
+        else if let a = try? value.decode([JSONValue].self) { self = .array(a) }
+        else { self = .object(try value.decode([String: JSONValue].self)) }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var value = encoder.singleValueContainer()
+        switch self {
+        case .null: try value.encodeNil()
+        case .bool(let b): try value.encode(b)
+        case .string(let s): try value.encode(s)
+        case .number(let n): try value.encode(n)
+        case .array(let a): try value.encode(a)
+        case .object(let o): try value.encode(o)
+        }
+    }
 }
