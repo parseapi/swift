@@ -1152,7 +1152,7 @@ public final class ParseAPI: Sendable {
 		}
 
 		let product = path.split(separator: "/").first.map(String.init) ?? ""
-		let metered = path == "/email/verify" || ["carrier", "caller", "hlr", "litigator", "reassigned"].contains(product) ||
+		let metered = path == "/email/verify" || ["carrier", "caller", "hlr"].contains(product) ||
 			(["email", "vat", "address"].contains(product) && parameters.contains { $0.0 == "deep" && $0.1 == "true" })
 		let retryLimit = path.hasPrefix("/agent/task") ? 0 : retries ?? (metered ? 0 : 2)
 		var attempt = 0
